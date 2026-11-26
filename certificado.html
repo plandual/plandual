@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi certificado · Plan Dual · DGETyFP</title>
+<meta name="description" content="Descargá tu certificado del Plan Dual con tu DNI y tu apellido.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1B2E5E">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="icon" href="assets/logo-plan-dual.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/pagina-cert.css">
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<header><div class="w">
+  <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-plan-dual.svg" width="44" height="44" alt="" style="border-radius:50%;background:#fff"><div><small>PLAN DUAL · DGETyFP</small><b>Mi certificado del Plan Dual</b></div></div>
+  <div class="who"><a href="validar.html">Validar un certificado</a><a href="./">← Volver al sitio</a></div>
+</div></header>
+
+<main>
+  <section class="card" id="boxBuscar" style="max-width:620px;width:100%;margin:0 auto">
+    <h2>Descargá tu certificado</h2>
+    <p class="hint">Si completaste el Plan Dual y tu escuela te registró como en condiciones de acreditar, ingresá tu DNI y tu apellido. Vas a poder ver tu certificado y guardarlo en PDF.</p>
+    <form id="f" autocomplete="off">
+      <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lb" for="dni">DNI</label><input id="dni" required inputmode="numeric" maxlength="10" placeholder="Solo números"></div>
+        <div><label class="lb" for="apellido">Apellido</label><input id="apellido" required maxlength="60" placeholder="Como figura en tu DNI"></div>
+      </div>
+      <div class="acts"><button class="btn" id="buscar">Ver mi certificado</button><span class="msg" id="msg" role="status"></span></div>
+    </form>
+  </section>
+
+  <section class="card" id="boxCert" hidden>
+    <div class="tools">
+      <div><h2 id="cTit"></h2><p class="hint" style="margin:0" id="cSub"></p></div>
+      <div class="acts" style="margin:0">
+        <button class="btn" id="bPdf">⬇ Descargar PDF</button>
+        <button class="btn ln" id="bImp">🖨 Imprimir</button>
+        <a class="btn ln" id="bVal" target="_blank" rel="noopener">✔ Ver validación</a>
+        <button class="btn ln" id="bOtro">Buscar otro</button>
+      </div>
+    </div>
+    <p class="msg" id="pmsg" role="status"></p>
+    <div id="vista"></div>
+  </section>
+</main>
+
+<script src="assets/lib/qrcode.js"></script>
+<script src="assets/lib/html2canvas.min.js"></script>
+<script src="assets/lib/jspdf.umd.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/acceso.js"></script>
+<script src="assets/perfiles.js"></script>
+<script src="assets/certificado.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var cert = null;
+  $('f').onsubmit = function(e){
+    e.preventDefault();
+    var b = $('buscar'); b.disabled = true; $('msg').className = 'msg'; $('msg').textContent = 'Buscando…';
+    PDAcceso.post({ accion: 'certDescargar', dni: $('dni').value.replace(/\D/g,''), apellido: $('apellido').value })
+      .then(function(j){
+        if (!j.ok) throw new Error(j.error || 'No se pudo obtener el certificado.');
+        cert = j.cert; $('msg').textContent = '';
+        $('cTit').textContent = PDCert.titulo(cert.estudiante);
+        $('cSub').textContent = cert.institucion + ' · ' + cert.empresa;
+        $('bVal').href = PDCert.urlValidar(cert.codigo);
+        $('boxBuscar').hidden = true; $('boxCert').hidden = false;
+        PDCert.vista($('vista'), cert);
+      })
+      .catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message; })
+      .then(function(){ b.disabled = false; });
+  };
+  $('bOtro').onclick = function(){ $('boxCert').hidden = true; $('boxBuscar').hidden = false; $('f').reset(); };
+  $('bImp').onclick = function(){ PDCert.paraImprimir([cert]).then(function(){ window.print(); }); };
+  $('bPdf').onclick = function(){
+    var b = this; b.disabled = true; $('pmsg').className = 'msg'; $('pmsg').textContent = 'Generando el PDF…';
+    PDCert.pdf([cert], 'Certificado_Plan_Dual_' + String(cert.estudiante).replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/g,'_') + '.pdf')
+      .then(function(){ $('pmsg').className = 'msg ok'; $('pmsg').textContent = '✔ Listo: el PDF se descargó.'; })
+      .catch(function(){ $('pmsg').className = 'msg err'; $('pmsg').textContent = 'No se pudo generar el PDF. Probá con «Imprimir» y elegí «Guardar como PDF».'; })
+      .then(function(){ b.disabled = false; });
+  };
+})();
+</script>
+</body>
+</html>

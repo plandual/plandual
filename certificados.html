@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imprimir certificados · Plan Dual · DGETyFP</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1B2E5E">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="icon" href="assets/logo-plan-dual.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/pagina-cert.css">
+<style>
+tr.sel td{background:#FFF7EE}
+.chk{width:auto}
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<header><div class="w">
+  <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-plan-dual.svg" width="44" height="44" alt="" style="border-radius:50%;background:#fff"><div><small>PLAN DUAL · DGETyFP</small><b>Certificados para imprimir</b></div></div>
+  <div class="who"><span id="quien"></span><button class="btn ln sm" id="salir" hidden>Salir</button><a href="certificacion.html">Carga de estudiantes</a><a href="./">← Sitio</a></div>
+</div></header>
+
+<main>
+  <section class="card login" id="boxLogin">
+    <div class="lock">🖨</div>
+    <h2>Certificados del Plan Dual</h2>
+    <p class="hint">Ingresá con tu cuenta de Gmail habilitada. El equipo técnico de la DGETyFP ve todos los certificados; cada directivo/a, los de sus estudiantes. Se emiten para quienes tienen <b>80% de asistencia: Sí</b> y <b>En condiciones de acreditar: Sí</b>.</p>
+    <div id="gbtn"></div>
+    <p class="msg err" id="lmsg"></p>
+  </section>
+
+  <section class="card" id="boxLista" hidden>
+    <div class="tools">
+      <div><h2 id="lTit">Certificados emitidos</h2><div class="chips" id="chips"></div></div>
+      <div class="acts" style="margin:0">
+        <select id="fEsc" style="min-width:220px"><option value="">Todas las instituciones</option></select>
+        <input id="buscar" placeholder="Buscar nombre o DNI" style="min-width:180px">
+      </div>
+    </div>
+    <div class="acts" style="margin:0 0 14px">
+      <button class="btn" id="bImp">🖨 Imprimir seleccionados</button>
+      <button class="btn ln" id="bPdf">⬇ PDF de seleccionados</button>
+      <label style="display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px"><input type="checkbox" class="chk" id="conDorso" checked> Incluir dorso (doble faz)</label>
+      <span class="msg" id="pmsg" role="status"></span>
+    </div>
+    <div class="tw"><table><thead><tr><th><input type="checkbox" class="chk" id="todos" checked aria-label="Seleccionar todos"></th><th>Estudiante</th><th>DNI</th><th>Institución</th><th>Especialidad</th><th>Empresa</th><th>Código</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="hint" id="vacio" hidden style="margin-top:14px">No hay certificados para mostrar.</p>
+  </section>
+
+  <section class="card" id="boxPrev" hidden>
+    <div class="tools"><h2 id="prTit">Vista previa</h2><button class="btn ln sm" id="cerrarPrev">Cerrar</button></div>
+    <div id="vista"></div>
+  </section>
+</main>
+
+<script src="assets/lib/qrcode.js"></script>
+<script src="assets/lib/html2canvas.min.js"></script>
+<script src="assets/lib/jspdf.umd.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/acceso.js"></script>
+<script src="assets/perfiles.js"></script>
+<script src="assets/certificado.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+  var certs = [], quitados = {};
+
+  function salir(m){ PDAcceso.salir(); $('boxLogin').hidden = false; $('boxLista').hidden = true; $('boxPrev').hidden = true; $('salir').hidden = true; $('quien').textContent = ''; $('lmsg').textContent = m || ''; PDAcceso.boton($('gbtn'), entrar, function(x){ $('lmsg').textContent = x; }, 'cert'); }
+  function entrar(s){
+    $('boxLogin').hidden = true; $('boxLista').hidden = false; $('salir').hidden = false; $('quien').textContent = s.email;
+    PDAcceso.llamar({ accion: 'certEmitir' }).then(function(j){
+      if (!j.ok) { if (j.vencida) return salir(j.error); throw new Error(j.error); }
+      certs = j.certs || [];
+      $('lTit').textContent = j.todos ? 'Todos los certificados emitidos' : 'Certificados de tus estudiantes';
+      var escs = {}; certs.forEach(function(c){ escs[c.institucion] = 1; });
+      $('fEsc').innerHTML = '<option value="">Todas las instituciones (' + certs.length + ')</option>' + Object.keys(escs).sort().map(function(e){ return '<option>' + esc(e) + '</option>'; }).join('');
+      pintar();
+    }).catch(function(e){ $('pmsg').className = 'msg err'; $('pmsg').textContent = e.message; });
+  }
+  function visibles(){
+    var e = $('fEsc').value, q = $('buscar').value.trim().toLowerCase();
+    return certs.filter(function(c){ return (!e || c.institucion === e) && (!q || (c.estudiante + ' ' + c.dni).toLowerCase().indexOf(q) > -1); });
+  }
+  function elegidos(){ return visibles().filter(function(c){ return !quitados[c.codigo]; }); }
+  function pintar(){
+    var v = visibles();
+    $('tb').innerHTML = v.map(function(c){
+      var on = !quitados[c.codigo];
+      return '<tr class="' + (on ? 'sel' : '') + '"><td><input type="checkbox" class="chk" data-c="' + esc(c.codigo) + '"' + (on ? ' checked' : '') + '></td><td><b>' + esc(PDCert.titulo(c.estudiante)) + '</b></td><td class="num">' + esc(c.dni) + '</td><td>' + esc(c.institucion) + '</td><td>' + esc(c.especialidad) + '</td><td>' + esc(c.empresa) + '</td><td class="num" style="font-family:ui-monospace,Consolas,monospace;font-size:12px">' + esc(c.codigo) + '</td><td><button class="btn ln sm" data-v="' + esc(c.codigo) + '">Ver</button></td></tr>';
+    }).join('');
+    $('vacio').hidden = v.length > 0;
+    var n = elegidos().length;
+    $('chips').innerHTML = '<span class="chip">' + v.length + ' en la lista</span><span class="chip">' + n + ' seleccionados</span>';
+    $('todos').checked = n === v.length && n > 0;
+  }
+  $('tb').onclick = function(e){
+    var t = e.target;
+    if (t.dataset.c) { if (t.checked) delete quitados[t.dataset.c]; else quitados[t.dataset.c] = 1; pintar(); }
+    if (t.dataset.v) {
+      var c = certs.filter(function(x){ return x.codigo === t.dataset.v; })[0];
+      $('boxPrev').hidden = false; $('prTit').textContent = PDCert.titulo(c.estudiante); PDCert.vista($('vista'), c);
+      $('boxPrev').scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+  $('todos').onchange = function(){ var on = this.checked; visibles().forEach(function(c){ if (on) delete quitados[c.codigo]; else quitados[c.codigo] = 1; }); pintar(); };
+  $('fEsc').onchange = pintar; $('buscar').oninput = pintar;
+  $('cerrarPrev').onclick = function(){ $('boxPrev').hidden = true; };
+  $('bImp').onclick = function(){
+    var l = elegidos(); if (!l.length) return;
+    $('pmsg').className = 'msg'; $('pmsg').textContent = 'Preparando ' + l.length + ' certificados…';
+    PDCert.paraImprimir(l, $('conDorso').checked).then(function(){ $('pmsg').textContent = ''; window.print(); });
+  };
+  $('bPdf').onclick = function(){
+    var l = elegidos(); if (!l.length) return;
+    if (l.length > 40) { $('pmsg').className = 'msg err'; $('pmsg').textContent = 'Para el PDF elegí hasta 40 certificados (filtrá por institución). Para más, usá «Imprimir» → «Guardar como PDF».'; return; }
+    var b = this; b.disabled = true; $('pmsg').className = 'msg';
+    var nom = 'Certificados_Plan_Dual' + ($('fEsc').value ? '_' + $('fEsc').value.replace(/[^A-Za-z0-9]+/g,'_') : '') + '.pdf';
+    PDCert.pdf(l, nom, function(i, t){ $('pmsg').textContent = 'Generando PDF… ' + i + ' de ' + t + ' páginas'; })
+      .then(function(){ $('pmsg').className = 'msg ok'; $('pmsg').textContent = '✔ PDF descargado.'; })
+      .catch(function(){ $('pmsg').className = 'msg err'; $('pmsg').textContent = 'No se pudo generar el PDF. Usá «Imprimir».'; })
+      .then(function(){ b.disabled = false; });
+  };
+  $('salir').onclick = function(){ salir(''); };
+  var s = PDAcceso.sesion();
+  if (s && s.ses) entrar(s); else PDAcceso.boton($('gbtn'), entrar, function(m){ $('lmsg').textContent = m; }, 'cert');
+})();
+</script>
+</body>
+</html>
