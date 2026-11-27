@@ -40,7 +40,7 @@
     '.cert{position:relative;width:1123px;height:794px;overflow:hidden;background:#fff;color:#2b2b2b;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.cert .fondo{position:absolute;left:0;top:0;width:1123px;height:794px;display:block}' +
     '.cert .nom{position:absolute;left:226px;top:306px;width:670px;height:104px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-weight:500;text-transform:uppercase;color:#111;line-height:1.05;letter-spacing:1px}' +
-    '.cert .txt{position:absolute;left:98px;top:439px;width:923px;font-family:"Open Sans",Arial,sans-serif;font-weight:400;font-size:16.6px;line-height:24.4px;text-align:justify;color:#2b2b2b}' +
+    '.cert .txt{position:absolute;left:98px;top:439px;width:923px;font-family:"Open Sans",Arial,sans-serif;font-weight:300;font-size:16.6px;line-height:24.4px;text-align:justify;color:#333;letter-spacing:.1px}' +
     '.cert .txt p{margin:0}' +
     '.cert .emp{position:absolute;left:312px;top:684px;width:164px;height:54px;display:flex;align-items:center;justify-content:center;text-align:center}' +
     '.cert .emp img{max-width:164px;max-height:52px;object-fit:contain}' +
@@ -51,7 +51,7 @@
   function estilos() {
     if (document.getElementById('pdCertCss')) return;
     var l = document.createElement('link'); l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Open+Sans:wght@400;600;800&display=swap';
+    l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Open+Sans:wght@300;400;600;800&display=swap';
     document.head.appendChild(l);
     var s = document.createElement('style'); s.id = 'pdCertCss'; s.textContent = CSS; document.head.appendChild(s);
   }
@@ -95,7 +95,12 @@
         return sig();
       });
     }
-    return (document.fonts ? document.fonts.ready : Promise.resolve()).then(sig);
+    return fuentes().then(sig);
+  }
+  function fuentes() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(['300 16px "Open Sans"', '500 40px "Cormorant Garamond"'].map(function (f) { return document.fonts.load(f).catch(function () {}); }))
+      .then(function () { return document.fonts.ready; });
   }
   function esperar(el) {
     var imgs = [].slice.call(el.querySelectorAll('img'));
@@ -117,7 +122,7 @@
     var imp = document.getElementById('imp');
     if (!imp) { imp = document.createElement('div'); imp.id = 'imp'; document.body.appendChild(imp); }
     imp.innerHTML = lista.map(function (d) { return frente(d) + (conDorso === false ? '' : dorso(d)); }).join('');
-    return esperar(imp).then(function () { return document.fonts ? document.fonts.ready : 0; });
+    return esperar(imp).then(fuentes);
   }
   window.addEventListener('resize', ajustar);
 

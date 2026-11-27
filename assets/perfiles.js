@@ -115,12 +115,7 @@ window.PD_PERFILES = [
       'Participar en equipos de desarrollo y en la gestión de proyectos de software.',
       'Generar y/o participar de emprendimientos.'
     ],
-    capacidades: [
-      'Aplicar lógica, algoritmos y estructuras de datos en la resolución de problemas.',
-      'Programar en distintos lenguajes y paradigmas, y trabajar con bases de datos.',
-      'Utilizar herramientas de control de versiones, prueba y documentación.',
-      'Trabajar en equipo con metodologías de desarrollo de software.'
-    ] },
+    capacidades: [] },
   { re: /inform[aá]tic/i, titulo: 'Técnico en Informática Profesional y Personal',
     alcance: ["Facilitar la operatoria del usuario.", "Mantener la integridad de los datos locales del usuario.", "Instalar y poner en marcha componentes o sistemas, equipos y redes.", "Mantener equipos y sistemas de baja complejidad o componentes de los mismos.", "Optimizar el ambiente informático de trabajo del usuario.", "Asesorar y apoyar en la compra y en la venta de productos o servicios informáticos.", "Autogestionar sus actividades."], pdf: 'INFORMATICA.pdf',
     areas: [
