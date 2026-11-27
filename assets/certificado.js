@@ -14,7 +14,7 @@
   ];
   // Logos de empresas: palabra clave del nombre (en mayúsculas) → archivo en assets/empresas/
   // Ej.: 'FUMISCOR': 'assets/empresas/fumiscor.png'
-  var LOGOS_EMPRESAS = { 'FUMISCOR': 'assets/empresas/fumiscor.png' };
+  // Logos de empresas: ver assets/empresas.js
   /* ====================== */
 
   var BASE = location.href.replace(/[^/]*([?#].*)?$/, '');
@@ -31,9 +31,8 @@
     return '<img class="cq" alt="Código QR de validación" src="' + q.createDataURL(cell, cell * 2) + '">';
   }
   function logoEmpresa(emp) {
-    var k = String(emp || '').toUpperCase();
-    for (var clave in LOGOS_EMPRESAS) if (k.indexOf(clave) > -1) return '<img class="cemp-logo" alt="' + esc(emp) + '" src="' + esc(LOGOS_EMPRESAS[clave]) + '">';
-    return '';
+    var f = window.PD_EMPRESA_LOGO ? PD_EMPRESA_LOGO(emp) : '';
+    return f ? '<img class="cemp-logo" alt="' + esc(emp) + '" src="' + BASE + esc(f) + '">' : '';
   }
   function perfil(d) { return (window.PD_PERFIL && PD_PERFIL(d.especialidad)) || null; }
 
