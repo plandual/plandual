@@ -54,6 +54,29 @@ tr.sel td{background:#FFF7EE}
     <div class="tools"><h2 id="prTit">Vista previa</h2><button class="btn ln sm" id="cerrarPrev">Cerrar</button></div>
     <div id="vista"></div>
   </section>
+
+  <section class="card" id="boxEmp" hidden>
+    <div class="tools"><div><h2>Empresas: logos y autorizaciones</h2><p class="hint" style="margin:0">Autorizaciones firmadas de uso de denominación, marca y logotipo. Se abren en Google Drive (acceso restringido al equipo técnico).</p></div>
+    <a class="btn ln sm" id="carpetaAut" target="_blank" rel="noopener">📁 Abrir carpeta en Drive</a></div>
+    <div class="tw"><table><thead><tr><th>Logo</th><th>Empresa</th><th>Autorización</th></tr></thead><tbody id="tbEmp"></tbody></table></div>
+  </section>
+
+<div id="dlgEd" hidden style="position:fixed;inset:0;background:rgba(27,46,94,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50">
+  <form id="fEd" class="card" style="max-width:640px;width:100%;max-height:92vh;overflow:auto">
+    <h2>Editar datos del certificado</h2>
+    <p class="hint">Los cambios se guardan en la planilla de certificación y se reflejan en el certificado y en la validación por QR.</p>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div style="grid-column:1/-1"><label class="lb" for="e_estudiante">Apellido y nombre</label><input id="e_estudiante" required maxlength="120"></div>
+      <div><label class="lb" for="e_dni">DNI</label><input id="e_dni" required inputmode="numeric" maxlength="10"></div>
+      <div><label class="lb" for="e_departamento">Departamento</label><input id="e_departamento" required maxlength="60"></div>
+      <div style="grid-column:1/-1"><label class="lb" for="e_institucion">Institución educativa</label><input id="e_institucion" required maxlength="120"></div>
+      <div><label class="lb" for="e_localidad">Localidad</label><input id="e_localidad" required maxlength="80"></div>
+      <div><label class="lb" for="e_especialidad">Especialidad</label><input id="e_especialidad" required maxlength="100"></div>
+      <div style="grid-column:1/-1"><label class="lb" for="e_empresa">Empresa Plan Dual</label><input id="e_empresa" maxlength="120"></div>
+    </div>
+    <div class="acts"><button class="btn" id="eGuardar">Guardar cambios</button><button type="button" class="btn ln" id="eCancelar">Cancelar</button><span class="msg" id="emsg" role="status"></span></div>
+  </form>
+</div>
 </main>
 
 <script src="assets/lib/qrcode.js"></script>
@@ -68,7 +91,7 @@ tr.sel td{background:#FFF7EE}
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
-  var certs = [], quitados = {};
+  var certs = [], quitados = {}, editables = {}, editC = null;
 
   function salir(m){ PDAcceso.salir(); $('boxLogin').hidden = false; $('boxLista').hidden = true; $('boxPrev').hidden = true; $('salir').hidden = true; $('quien').textContent = ''; $('lmsg').textContent = m || ''; PDAcceso.boton($('gbtn'), entrar, function(x){ $('lmsg').textContent = x; }, 'cert'); }
   function entrar(s){
@@ -76,10 +99,19 @@ tr.sel td{background:#FFF7EE}
     PDAcceso.llamar({ accion: 'certEmitir' }).then(function(j){
       if (!j.ok) { if (j.vencida) return salir(j.error); throw new Error(j.error); }
       certs = j.certs || [];
+      if (j.todos && window.PD_EMPRESAS) {
+        $('boxEmp').hidden = false; $('carpetaAut').href = PD_AUTORIZACIONES_CARPETA;
+        $('tbEmp').innerHTML = PD_EMPRESAS.map(function(e){ return '<tr><td><img src="' + e.logo + '" alt="" style="max-width:110px;max-height:44px;object-fit:contain"></td><td><b>' + esc(e.nombre) + '</b></td><td>' + (e.autorizacion ? '<a href="https://drive.google.com/file/d/' + e.autorizacion + '/view" target="_blank" rel="noopener" style="color:#C55A11;font-weight:700">Ver autorización</a>' : '<span class="no">Falta</span>') + '</td></tr>'; }).join('');
+      }
       $('lTit').textContent = j.todos ? 'Todos los certificados emitidos' : 'Certificados de tus estudiantes';
       var escs = {}; certs.forEach(function(c){ escs[c.institucion] = 1; });
       $('fEsc').innerHTML = '<option value="">Todas las instituciones (' + certs.length + ')</option>' + Object.keys(escs).sort().map(function(e){ return '<option>' + esc(e) + '</option>'; }).join('');
       pintar();
+      return PDAcceso.llamar({ accion: 'certListar' }).then(function(l){
+        editables = {};
+        if (l.ok && !l.consulta) (l.filas || []).forEach(function(f){ editables[String(f.dni)] = f; });
+        pintar();
+      });
     }).catch(function(e){ $('pmsg').className = 'msg err'; $('pmsg').textContent = e.message; });
   }
   function visibles(){
@@ -91,7 +123,7 @@ tr.sel td{background:#FFF7EE}
     var v = visibles();
     $('tb').innerHTML = v.map(function(c){
       var on = !quitados[c.codigo];
-      return '<tr class="' + (on ? 'sel' : '') + '"><td><input type="checkbox" class="chk" data-c="' + esc(c.codigo) + '"' + (on ? ' checked' : '') + '></td><td><b>' + esc(PDCert.titulo(c.estudiante)) + '</b></td><td class="num">' + esc(c.dni) + '</td><td>' + esc(c.institucion) + '</td><td>' + esc(c.especialidad) + '</td><td>' + esc(c.empresa) + '</td><td class="num" style="font-family:ui-monospace,Consolas,monospace;font-size:12px">' + esc(c.codigo) + '</td><td><button class="btn ln sm" data-v="' + esc(c.codigo) + '">Ver</button></td></tr>';
+      return '<tr class="' + (on ? 'sel' : '') + '"><td><input type="checkbox" class="chk" data-c="' + esc(c.codigo) + '"' + (on ? ' checked' : '') + '></td><td><b>' + esc(PDCert.titulo(c.estudiante)) + '</b></td><td class="num">' + esc(c.dni) + '</td><td>' + esc(c.institucion) + '</td><td>' + esc(c.especialidad) + '</td><td>' + esc(c.empresa) + '</td><td class="num" style="font-family:ui-monospace,Consolas,monospace;font-size:12px">' + esc(c.codigo) + '</td><td style="white-space:nowrap"><button class="btn ln sm" data-v="' + esc(c.codigo) + '">Ver</button>' + (editables[String(c.dni)] ? ' <button class="btn ln sm" data-e="' + esc(c.dni) + '">✏️ Editar</button>' : '') + '</td></tr>';
     }).join('');
     $('vacio').hidden = v.length > 0;
     var n = elegidos().length;
@@ -101,11 +133,31 @@ tr.sel td{background:#FFF7EE}
   $('tb').onclick = function(e){
     var t = e.target;
     if (t.dataset.c) { if (t.checked) delete quitados[t.dataset.c]; else quitados[t.dataset.c] = 1; pintar(); }
+    if (t.dataset.e) abrirEdicion(t.dataset.e);
     if (t.dataset.v) {
       var c = certs.filter(function(x){ return x.codigo === t.dataset.v; })[0];
       $('boxPrev').hidden = false; $('prTit').textContent = PDCert.titulo(c.estudiante); PDCert.vista($('vista'), c);
       $('boxPrev').scrollIntoView({ behavior: 'smooth' });
     }
+  };
+  var CAMPOS = ['estudiante','dni','institucion','localidad','departamento','especialidad','empresa'];
+  function abrirEdicion(dni){
+    editC = editables[dni]; if (!editC) return;
+    CAMPOS.forEach(function(k){ $('e_' + k).value = editC[k] || ''; });
+    $('emsg').textContent = ''; $('dlgEd').hidden = false; $('e_estudiante').focus();
+  }
+  $('eCancelar').onclick = function(){ $('dlgEd').hidden = true; };
+  $('fEd').onsubmit = function(ev){
+    ev.preventDefault();
+    var d = { id: editC.id, asistencia: editC.asistencia, acredita: editC.acredita };
+    CAMPOS.forEach(function(k){ d[k] = $('e_' + k).value.trim(); });
+    var b = $('eGuardar'); b.disabled = true; $('emsg').className = 'msg'; $('emsg').textContent = 'Guardando…';
+    PDAcceso.llamar({ accion: 'certGuardar', datos: JSON.stringify(d) }).then(function(j){
+      if (!j.ok) throw new Error(j.error || 'No se pudo guardar.');
+      $('dlgEd').hidden = true; $('pmsg').className = 'msg ok'; $('pmsg').textContent = '✔ Datos actualizados. El código de validación del certificado no cambia.';
+      entrar(PDAcceso.sesion());
+    }).catch(function(e){ $('emsg').className = 'msg err'; $('emsg').textContent = e.message; })
+      .then(function(){ b.disabled = false; });
   };
   $('todos').onchange = function(){ var on = this.checked; visibles().forEach(function(c){ if (on) delete quitados[c.codigo]; else quitados[c.codigo] = 1; }); pintar(); };
   $('fEsc').onchange = pintar; $('buscar').oninput = pintar;

@@ -4,7 +4,8 @@
    Se muestran en el dorso del certificado (página de validación).
    «areas»: áreas de competencia del perfil · «capacidades»: saberes y capacidades que acredita. */
 window.PD_PERFILES = [
-  { re: /electromec/i, titulo: 'Técnico en Equipos e Instalaciones Electromecánicas', pdf: 'ELECTROMECANICA.pdf',
+  { re: /electromec/i, titulo: 'Técnico en Equipos e Instalaciones Electromecánicas',
+    alcance: ["Proyectar equipos e instalaciones mecánicas, electromecánicas, neumáticas, oleohidráulicas, eléctricas y de control, herramientas y dispositivos.", "Realizar ensayos de materiales y ensayos eléctricos, mecánicos y electromecánicos.", "Operar equipos e instalaciones y dispositivos de accionamiento y control de la producción y máquinas herramienta.", "Realizar los mantenimientos predictivo, preventivo, funcional operativo y correctivo de componentes, equipos e instalaciones.", "Montar dispositivos y componentes de equipos e instalaciones mecánicas, eléctricas y electromecánicas.", "Instalar líneas de consumo y distribución de energía eléctrica de baja y media tensión.", "Realizar la selección, asesoramiento y comercialización de equipamiento e instalaciones electromecánicas.", "Generar emprendimientos."], pdf: 'ELECTROMECANICA.pdf',
     areas: [
       'Proyectar equipos e instalaciones mecánicas, electromecánicas, neumáticas, oleohidráulicas, circuitos de control, herramientas y dispositivos.',
       'Realizar ensayos de materiales y ensayos eléctricos, mecánicos y electromecánicos.',
@@ -21,7 +22,8 @@ window.PD_PERFILES = [
       'Utilizar racionalmente la energía y los materiales en los procesos de producción.',
       'Aplicar en forma permanente las normas de seguridad e higiene en la operación y el montaje.'
     ] },
-  { re: /electr[oó]nic/i, titulo: 'Técnico en Electrónica', pdf: 'ELECTRONICA.pdf',
+  { re: /electr[oó]nic/i, titulo: 'Técnico en Electrónica',
+    alcance: ["Proyectar componentes y equipos de electrónica analógica y/o digital de baja y mediana complejidad.", "Realizar ensayos y mediciones eléctricas y electrónicas.", "Operar componentes, productos y equipos electrónicos.", "Mantener componentes, productos y equipos electrónicos (mantenimiento predictivo, preventivo, funcional operativo y correctivo).", "Montar dispositivos y componentes electrónicos.", "Instalar productos y equipos electrónicos.", "Seleccionar, asesorar y comercializar dispositivos, componentes, productos y equipos electrónicos.", "Generar y/o participar de emprendimientos vinculados con la electrónica de baja y mediana complejidad."], pdf: 'ELECTRONICA.pdf',
     areas: [
       'Proyectar componentes y productos electrónicos.',
       'Montar e instalar componentes, productos y equipos electrónicos.',
@@ -35,7 +37,8 @@ window.PD_PERFILES = [
       'Realizar ensayos y mediciones eléctricas y electrónicas, y pruebas de calidad y fiabilidad.',
       'Realizar mantenimiento predictivo, preventivo y correctivo de equipos electrónicos.'
     ] },
-  { re: /electricidad|electricista/i, titulo: 'Técnico Electricista', pdf: 'ELECTRICIDAD.pdf',
+  { re: /electricidad|electricista/i, titulo: 'Técnico Electricista',
+    alcance: ["Proyectar instalaciones eléctricas de corrientes débiles, muy baja, baja y media tensión.", "Operar máquinas e instalaciones eléctricas.", "Montar e instalar componentes, máquinas, equipos e instalaciones eléctricas.", "Mantener máquinas e instalaciones eléctricas.", "Gestionar procesos constructivos de instalaciones eléctricas.", "Comercializar, seleccionar y asesorar en componentes, máquinas, equipos e instalaciones eléctricas.", "Generar y/o participar de emprendimientos."], pdf: 'ELECTRICIDAD.pdf',
     areas: [
       'Proyectar instalaciones eléctricas de corrientes débiles, muy baja, baja y media tensión.',
       'Operar máquinas e instalaciones eléctricas.',
@@ -51,7 +54,8 @@ window.PD_PERFILES = [
       'Planificar y ejecutar el mantenimiento preventivo y correctivo de instalaciones.',
       'Dirigir y administrar procesos constructivos de instalaciones eléctricas.'
     ] },
-  { re: /automotor/i, titulo: 'Técnico en Automotores', pdf: 'AUTOMOTORES.pdf',
+  { re: /automotor/i, titulo: 'Técnico en Automotores',
+    alcance: ["Proyectar, diseñar y calcular componentes, sistemas e instalaciones del automotor.", "Montar y desmontar componentes, sistemas e instalaciones del automotor.", "Verificar y evaluar componentes, sistemas e instalaciones del automotor.", "Operar y mantener componentes, sistemas e instalaciones del automotor.", "Realizar e interpretar ensayos de motores, sistemas e instalaciones.", "Comercializar, seleccionar y asesorar en servicios y productos del área automotriz.", "Generar emprendimientos."], pdf: 'AUTOMOTORES.pdf',
     areas: [
       'Proyectar componentes, sistemas e instalaciones del automotor.',
       'Montar y desmontar componentes, sistemas e instalaciones del automotor.',
@@ -67,7 +71,8 @@ window.PD_PERFILES = [
       'Realizar e interpretar ensayos de motores, sistemas e instalaciones.',
       'Reparar fallas aplicando normas de seguridad, calidad y cuidado del ambiente.'
     ] },
-  { re: /mec[aá]nic/i, titulo: 'Técnico Mecánico', pdf: 'MECANICA.pdf',
+  { re: /mec[aá]nic/i, titulo: 'Técnico Mecánico',
+    alcance: ["Diseñar, proyectar y construir elementos, dispositivos, equipos e instalaciones mecánicas de baja y mediana complejidad.", "Efectuar el proyecto y montaje de las instalaciones de servicios para cumplir en tiempo y forma con los requerimientos del proceso productivo.", "Montar e instalar elementos, dispositivos, equipamiento, artefactos e instalaciones mecánicas de baja y mediana complejidad.", "Operar equipos e instalaciones industriales en general.", "Operar máquinas-herramientas convencionales y CNC, además de programar la fabricación de piezas en máquinas CNC.", "Programar y realizar el mantenimiento de sistemas de equipamiento mecánico.", "Efectuar ensayos de materiales y de comprobación de propiedades físicas y mecánicas en elementos, dispositivos y equipos.", "Prestar servicio de consultoría y de asesoramiento técnico en la selección, adquisición y montaje de elementos y dispositivos mecánicos.", "Gestionar y supervisar las existencias de stocks de materia prima, insumos y servicios.", "Realizar prestación de servicio de logística para la comercialización.", "Asesorar, gestionar y/o generar nuevos emprendimientos vinculados con el área de desempeño profesional."], pdf: 'MECANICA.pdf',
     areas: [
       'Proyectar componentes, dispositivos e instalaciones mecánicas.',
       'Construir prototipos de elementos, dispositivos y equipos mecánicos.',
@@ -85,7 +90,8 @@ window.PD_PERFILES = [
       'Realizar mantenimiento preventivo, predictivo y correctivo según planes de mantenimiento.',
       'Realizar ensayos de materiales y verificar sus propiedades físicas y mecánicas.'
     ] },
-  { re: /maestro mayor|construcci|\bmmo\b/i, titulo: 'Maestro Mayor de Obras', pdf: 'MMO.pdf',
+  { re: /maestro mayor|construcci|\bmmo\b/i, titulo: 'Maestro Mayor de Obras',
+    alcance: ["Analizar las necesidades de un cliente y elaborar el programa de necesidades.", "Elaborar anteproyectos de soluciones espaciales edilicias, constructivas y técnicas para un programa de necesidades.", "Proyectar soluciones espaciales edilicias, constructivas y técnicas para un anteproyecto determinado.", "Dirigir la ejecución de procesos constructivos en general.", "Gestionar y administrar la ejecución del proceso constructivo en general.", "Prestar servicios de evaluación técnica a terceros.", "Asesorar técnicamente a terceros."], pdf: 'MMO.pdf',
     areas: [
       'Analizar las necesidades de un cliente y elaborar el programa de necesidades.',
       'Elaborar anteproyectos y proyectar soluciones espaciales, constructivas y técnicas.',
@@ -115,7 +121,8 @@ window.PD_PERFILES = [
       'Utilizar herramientas de control de versiones, prueba y documentación.',
       'Trabajar en equipo con metodologías de desarrollo de software.'
     ] },
-  { re: /inform[aá]tic/i, titulo: 'Técnico en Informática Profesional y Personal', pdf: 'INFORMATICA.pdf',
+  { re: /inform[aá]tic/i, titulo: 'Técnico en Informática Profesional y Personal',
+    alcance: ["Facilitar la operatoria del usuario.", "Mantener la integridad de los datos locales del usuario.", "Instalar y poner en marcha componentes o sistemas, equipos y redes.", "Mantener equipos y sistemas de baja complejidad o componentes de los mismos.", "Optimizar el ambiente informático de trabajo del usuario.", "Asesorar y apoyar en la compra y en la venta de productos o servicios informáticos.", "Autogestionar sus actividades."], pdf: 'INFORMATICA.pdf',
     areas: [
       'Instalar, configurar y mantener equipos informáticos y redes.',
       'Asistir a usuarios en el uso de sistemas y aplicaciones.',
@@ -127,7 +134,8 @@ window.PD_PERFILES = [
       'Configurar redes y servicios informáticos.',
       'Aplicar normas de seguridad informática.'
     ] },
-  { re: /madera|mueble|carpinter/i, titulo: 'Técnico en Industrialización de la Madera y el Mueble', pdf: 'CARPINTERIA.pdf',
+  { re: /madera|mueble|carpinter/i, titulo: 'Técnico en Industrialización de la Madera y el Mueble',
+    alcance: ["Transformar la materia para la obtención de productos semielaborados y elaborados.", "Diseñar y desarrollar planos de muebles y proyectar su fabricación.", "Organizar, gestionar y controlar la producción.", "Construir a medida elementos de carpintería y mueble.", "Realizar instalación «en obra».", "Operar máquinas en las fases de mecanizado.", "Generar y/o participar de emprendimientos."], pdf: 'CARPINTERIA.pdf',
     areas: [
       'Transformar la materia prima para obtener productos semielaborados y elaborados, con control de calidad.',
       'Diseñar y desarrollar planos de muebles y proyectar su fabricación, incluida la supervisión de prototipos.',
@@ -143,7 +151,8 @@ window.PD_PERFILES = [
       'Planificar y controlar la producción y los recursos.',
       'Operar máquinas de mecanizado conforme a las normas de seguridad.'
     ] },
-  { re: /agropecuari/i, titulo: 'Técnico en Producción Agropecuaria', pdf: 'AGRO.pdf',
+  { re: /agropecuari/i, titulo: 'Técnico en Producción Agropecuaria',
+    alcance: ["Organizar y gestionar una explotación familiar o empresarial pequeña o mediana, de acuerdo con sus objetivos y recursos disponibles.", "Realizar las operaciones o labores de las distintas fases de los procesos de producción vegetal y animal, con criterios de rentabilidad y sostenibilidad.", "Efectuar las operaciones de industrialización en pequeña escala de productos alimenticios de origen animal y/o vegetal.", "Realizar el mantenimiento primario, la preparación y la operación de las instalaciones, máquinas, equipos y herramientas de la explotación agropecuaria."], pdf: 'AGRO.pdf',
     areas: [
       'Organizar y gestionar una explotación agropecuaria pequeña o mediana.',
       'Mantener en uso, preparar y operar maquinaria, equipos e instalaciones.',
