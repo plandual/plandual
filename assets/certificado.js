@@ -14,7 +14,7 @@
   ];
   // Logos de empresas: palabra clave del nombre (en mayúsculas) → archivo en assets/empresas/
   // Ej.: 'FUMISCOR': 'assets/empresas/fumiscor.png'
-  var LOGOS_EMPRESAS = {};
+  var LOGOS_EMPRESAS = { 'FUMISCOR': 'assets/empresas/fumiscor.png' };
   /* ====================== */
 
   var BASE = location.href.replace(/[^/]*([?#].*)?$/, '');
@@ -38,96 +38,41 @@
   function perfil(d) { return (window.PD_PERFIL && PD_PERFIL(d.especialidad)) || null; }
 
   var CSS = '' +
-    '.cert{position:relative;width:1123px;height:794px;box-sizing:border-box;background:#FFFDF6;color:#1B2E5E;font-family:Lato,Arial,sans-serif;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '.cert *{box-sizing:border-box}' +
-    '.cert .marco{position:absolute;inset:18px;border:10px solid #C9A646;outline:2px solid #C9A646;outline-offset:6px}' +
-    '.cert .marco:after{content:"";position:absolute;inset:8px;border:1.5px solid #1B2E5E}' +
-    '.cert .esq{position:absolute;width:54px;height:54px;border:3px solid #C55A11}' +
-    '.cert .e1{top:44px;left:44px;border-right:0;border-bottom:0}.cert .e2{top:44px;right:44px;border-left:0;border-bottom:0}' +
-    '.cert .e3{bottom:44px;left:44px;border-right:0;border-top:0}.cert .e4{bottom:44px;right:44px;border-left:0;border-top:0}' +
-    '.cert .in{position:absolute;inset:62px 74px 56px;display:flex;flex-direction:column;align-items:center;text-align:center}' +
-    '.cert .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}' +
-    '.cert .pd{display:flex;align-items:center;gap:10px;text-align:left;min-width:220px}' +
-    '.cert .pd img{width:64px;height:64px;border-radius:50%}' +
-    '.cert .pd b{display:block;font-family:Lora,Georgia,serif;font-size:22px;line-height:1}' +
-    '.cert .pd small{font-size:10px;letter-spacing:2px;color:#C55A11;font-weight:900}' +
-    '.cert .gob{font-size:11.5px;letter-spacing:1.6px;line-height:1.55;text-transform:uppercase;color:#33416a}' +
-    '.cert .gob b{display:block;font-size:13px;color:#1B2E5E;letter-spacing:2px}' +
-    '.cert .emp{min-width:220px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right}' +
-    '.cert .emp small{font-size:9.5px;letter-spacing:2px;color:#7a6a3a;font-weight:900}' +
-    '.cert .emp b{font-size:17px;font-weight:900;max-width:240px;line-height:1.15}' +
-    '.cert .cemp-logo{max-width:200px;max-height:64px;object-fit:contain}' +
-    '.cert h1{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:700;font-size:58px;letter-spacing:9px;margin:22px 0 0;line-height:1;color:#1B2E5E}' +
-    '.cert .sub{font-family:Cinzel,Georgia,serif;font-size:19px;letter-spacing:10px;color:#C55A11;margin-top:8px;font-weight:700}' +
-    '.cert .orn{width:300px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,#C9A646,transparent)}' +
-    '.cert .txt{font-size:16px;line-height:1.6;max-width:880px;margin:16px 0 0;color:#2a3760}' +
-    '.cert .nom{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600;font-size:40px;line-height:1.15;margin:6px 0 2px;color:#1B2E5E;border-bottom:1.5px solid #C9A646;padding:0 30px 6px}' +
-    '.cert .txt b{color:#1B2E5E}' +
-    '.cert .fecha{font-size:14px;color:#5A6685;margin-top:10px}' +
-    '.cert .firmas{margin-top:auto;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;align-items:end}' +
-    '.cert .firma{border-top:1.2px solid #1B2E5E;padding-top:6px;font-size:11px;line-height:1.3;color:#33416a;min-height:44px}' +
-    '.cert .firma b{display:block;font-size:12px;color:#1B2E5E}' +
-    '.cert .sello{position:absolute;left:84px;bottom:118px;width:96px;height:96px;border-radius:50%;border:3px double #C9A646;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Cinzel,Georgia,serif;color:#9c7c22;transform:rotate(-12deg)}' +
-    '.cert .sello b{font-size:24px;line-height:1}.cert .sello small{font-size:9px;letter-spacing:1.5px}' +
-    '.cert .cod{position:absolute;right:86px;bottom:122px;font-size:10px;letter-spacing:1px;color:#7a6a3a;text-align:right}' +
-    '.cert .cod b{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#1B2E5E;letter-spacing:1.5px}' +
-    /* dorso */
-    '.cert .dor{position:absolute;inset:70px 86px 64px;display:grid;grid-template-columns:330px 1fr;gap:40px;align-items:center}' +
-    '.cert .qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border:2px solid #C9A646;border-radius:12px;padding:20px}' +
-    '.cert .cq{width:270px;height:270px;image-rendering:pixelated;display:block}' +
-    '.cert .qrbox b{font-family:ui-monospace,Consolas,monospace;font-size:16px;letter-spacing:2px}' +
-    '.cert .qrbox small{font-size:10.5px;color:#5A6685;text-align:center;word-break:break-all}' +
-    '.cert .dt{text-align:left}' +
-    '.cert .dt h2{font-family:Cinzel,Georgia,serif;font-size:30px;letter-spacing:5px;margin:0;line-height:1.1}' +
-    '.cert .dt .sub{font-size:14px;letter-spacing:6px;margin:6px 0 0}' +
-    '.cert .dt p{font-size:16px;line-height:1.6;color:#2a3760;margin:18px 0 0}' +
-    '.cert .dt dl{margin:20px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}' +
-    '.cert .dt dt{font-size:10.5px;letter-spacing:1.6px;font-weight:900;color:#7a6a3a;text-transform:uppercase;padding-top:3px}' +
-    '.cert .dt dd{margin:0;font-weight:700}' +
-    '.cert .pie{position:absolute;left:0;right:0;bottom:66px;text-align:center;font-size:10.5px;letter-spacing:1.4px;color:#5A6685;text-transform:uppercase}';
+    '.cert{position:relative;width:1123px;height:794px;overflow:hidden;background:#fff;color:#2b2b2b;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.cert .fondo{position:absolute;left:0;top:0;width:1123px;height:794px;display:block}' +
+    '.cert .nom{position:absolute;left:226px;top:306px;width:670px;height:104px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-weight:500;text-transform:uppercase;color:#111;line-height:1.05;letter-spacing:1px}' +
+    '.cert .txt{position:absolute;left:98px;top:439px;width:923px;font-family:"Open Sans",Arial,sans-serif;font-weight:400;font-size:16.6px;line-height:24.4px;text-align:justify;color:#2b2b2b}' +
+    '.cert .txt p{margin:0}' +
+    '.cert .emp{position:absolute;left:356px;top:696px;width:118px;height:36px;display:flex;align-items:center;justify-content:center;text-align:center}' +
+    '.cert .emp img{max-width:118px;max-height:34px;object-fit:contain}' +
+    '.cert .emp b{font-family:"Open Sans",Arial,sans-serif;font-size:10px;line-height:1.1;font-weight:800;color:#2b2b2b;text-transform:uppercase}' +
+    '.cert .cq{position:absolute;left:868px;top:222px;width:82px;height:82px;image-rendering:pixelated}' +
+    '.cert .cod{position:absolute;left:840px;top:306px;width:138px;text-align:center;font-family:"Open Sans",Arial,sans-serif;font-size:8px;letter-spacing:.6px;color:#555}';
 
   function estilos() {
     if (document.getElementById('pdCertCss')) return;
     var l = document.createElement('link'); l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700;900&family=Lora:ital,wght@0,600;1,600&display=swap';
+    l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Open+Sans:wght@400;600;800&display=swap';
     document.head.appendChild(l);
     var s = document.createElement('style'); s.id = 'pdCertCss'; s.textContent = CSS; document.head.appendChild(s);
   }
-  function marco() { return '<div class="marco"></div><div class="esq e1"></div><div class="esq e2"></div><div class="esq e3"></div><div class="esq e4"></div>'; }
+  function tamNombre(n) { var l = String(n || '').length; return l <= 22 ? 44 : l <= 30 ? 38 : l <= 38 ? 32 : 27; }
 
   function frente(d) {
-    var p = perfil(d), esp = p ? p.titulo : d.especialidad;
     var logo = logoEmpresa(d.empresa);
-    return '<div class="cert">' + marco() + '<div class="in">' +
-      '<div class="top">' +
-        '<div class="pd"><img src="' + BASE + 'assets/logo-plan-dual.svg" alt=""><div><b>Plan Dual</b><small>ESCUELA · EMPRESA</small></div></div>' +
-        '<div class="gob"><b>Gobierno de la Provincia de Córdoba</b>Ministerio de Educación<br>Dirección General de Educación Técnica<br>y Formación Profesional</div>' +
-        '<div class="emp">' + (logo || '<small>EMPRESA FORMADORA</small><b>' + esc(d.empresa || '') + '</b>') + '</div>' +
-      '</div>' +
-      '<h1>CERTIFICADO</h1><div class="sub">DE PLAN DUAL</div><div class="orn"></div>' +
-      '<p class="txt">El Ministerio de Educación de la Provincia de Córdoba, a través de la Dirección General de Educación Técnica y Formación Profesional, certifica que</p>' +
-      '<div class="nom">' + esc(titulo(d.estudiante)) + '</div>' +
-      '<p class="txt" style="margin-top:10px">DNI N.° <b>' + esc(dniFmt(d.dni)) + '</b>, estudiante de 7.° año de la especialidad <b>' + esc(esp) + '</b> de la institución <b>' + esc(d.institucion) + '</b> (' + esc(titulo(d.localidad)) + ', Dpto. ' + esc(d.departamento) + '), ' +
-      'cursó y aprobó la formación en ambientes de trabajo del <b>Plan Dual</b> en la empresa <b>' + esc(d.empresa) + '</b>, en el marco de la ' + RESOLUCION + '.</p>' +
-      '<div class="fecha">' + esc(FECHA_EMISION) + '</div>' +
-      '<div class="firmas">' + FIRMAS.map(function (f) { return '<div class="firma">' + (f.nombre ? '<b>' + esc(f.nombre) + '</b>' : '') + esc(f.cargo) + '</div>'; }).join('') + '</div>' +
-      '</div>' +
-      '<div class="sello"><small>PLAN DUAL</small><b>2026</b><small>CÓRDOBA</small></div>' +
-      '<div class="cod">Código de validación<br><b>' + esc(d.codigo) + '</b><br>QR al dorso</div>' +
+    var nombre = String(d.estudiante || '').replace(/\s*,\s*/g, ' ');
+    return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert_frente.jpg" alt="">' +
+      '<div class="nom" style="font-size:' + tamNombre(nombre) + 'px">' + esc(nombre) + '</div>' +
+      '<div class="txt"><p>Estudiante de 7.° año de la escuela ' + esc(d.institucion) + ', DNI N.° ' + esc(dniFmt(d.dni)) + ', ha participado durante el ciclo lectivo 2026 del Plan Dual, realizando sus Prácticas en la empresa ' + esc(String(d.empresa || '').replace(/\.\s*$/, '')) + '.</p>' +
+      '<p>Se extiende el presente certificado en reconocimiento a su participación y compromiso con esta experiencia formativa, que promueve la articulación entre la educación técnica y el sector productivo.</p></div>' +
+      '<div class="emp">' + (logo || '<b>' + esc(d.empresa || '') + '</b>') + '</div>' +
       '</div>';
   }
 
   function dorso(d) {
-    var p = perfil(d), url = urlValidar(d.codigo);
-    return '<div class="cert">' + marco() + '<div class="dor">' +
-      '<div class="qrbox">' + qrImg(url, 300) + '<b>' + esc(d.codigo) + '</b><small>' + esc(url.replace(/^https?:\/\//, '')) + '</small></div>' +
-      '<div class="dt"><h2>SABERES ACREDITADOS</h2><div class="sub" style="color:#C55A11;font-family:Cinzel,Georgia,serif;font-weight:700">PLAN DUAL 2026</div>' +
-      '<p>El siguiente código QR contiene el detalle de los saberes acreditados, además de las competencias y capacidades que el/la estudiante desarrolló en la formación en ambientes de trabajo del Plan Dual, conforme a la ' + RESOLUCION + '. Escanealo para verificar la autenticidad de este certificado.</p>' +
-      '<dl><dt>Estudiante</dt><dd>' + esc(titulo(d.estudiante)) + '</dd>' +
-      '<dt>Perfil</dt><dd>' + esc(p ? p.titulo : d.especialidad) + '</dd>' +
-      '<dt>Institución</dt><dd>' + esc(d.institucion) + '</dd>' +
-      '<dt>Empresa</dt><dd>' + esc(d.empresa) + '</dd></dl></div>' +
-      '</div><div class="pie">Ministerio de Educación · Provincia de Córdoba · DGETyFP</div></div>';
+    var url = urlValidar(d.codigo);
+    return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert_dorso.jpg" alt="">' +
+      qrImg(url, 160) + '<div class="cod">' + esc(d.codigo) + '</div></div>';
   }
 
   /* Genera un PDF A4 apaisado con frente y dorso de cada certificado */
@@ -143,7 +88,7 @@
       if (i >= paginas.length) { document.body.removeChild(host); doc.save(nombre); return Promise.resolve(); }
       host.innerHTML = paginas[i];
       return esperar(host).then(function () {
-        return html2canvas(host.firstChild, { scale: 2, backgroundColor: '#FFFDF6', useCORS: true, logging: false });
+        return html2canvas(host.firstChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
       }).then(function (c) {
         if (!primera) doc.addPage(); primera = false;
         doc.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 297, 210);

@@ -38,12 +38,12 @@
 
   <section class="card" id="boxSab" hidden>
     <h2>Saberes acreditados</h2>
-    <p class="hint" style="margin-bottom:12px">Dorso del certificado · competencias y capacidades que el/la estudiante desarrolló en la formación en ambientes de trabajo del Plan Dual.</p>
-    <p class="res" id="resol"></p>
+    <p class="hint" style="margin-bottom:12px">Detalle de los saberes acreditados, además de las competencias y capacidades en el marco del Plan Dual.</p>
+    <div class="res"><p style="margin:0 0 8px">La presente certificación acredita la participación del/de la estudiante en una experiencia formativa del Plan Dual (Resolución Ministerial N.° 28/2026), en articulación entre la institución educativa y el sector productivo, y constituye un antecedente de su trayectoria de formación técnica.</p><p style="margin:0 0 8px">Los saberes y capacidades aquí reconocidos dan cuenta de aprendizajes desarrollados en situaciones vinculadas con el ámbito productivo, contribuyendo a la construcción de su perfil profesional y a la continuidad de su formación.</p><p style="margin:0;font-weight:900;font-size:13.5px">Esta certificación no otorga ni sustituye títulos técnicos, certificaciones de formación profesional ni habilitaciones laborales específicas.</p></div>
     <h3 style="font-family:Lora,Georgia,serif;font-size:18px;margin:22px 0 0" id="pTit"></h3>
-    <p class="hint" style="margin:4px 0 0">Áreas de competencia del perfil profesional</p>
+    <p class="hint" style="margin:4px 0 0">Competencias: áreas de competencia del perfil profesional</p>
     <ol class="saberes" id="areas"></ol>
-    <h3 style="font-family:Lora,Georgia,serif;font-size:18px;margin:22px 0 0">Capacidades desarrolladas</h3>
+    <h3 style="font-family:Lora,Georgia,serif;font-size:18px;margin:22px 0 0">Capacidades</h3>
     <ul class="saberes" id="capac"></ul>
     <p class="hint" style="margin:20px 0 0;font-size:12.5px" id="fuente"></p>
   </section>
@@ -64,7 +64,7 @@
     c = String(c||'').trim().toUpperCase();
     $('cod').value = c; $('msg').className = 'msg'; $('msg').textContent = 'Verificando…';
     $('boxRes').hidden = true; $('boxSab').hidden = true;
-    PDAcceso.post({ accion: 'certValidar', c: c }).then(function(j){
+    PDAcceso.post({ accion: 'certValidar', codigo: c }).then(function(j){
       if (!j.ok) throw new Error(j.error || 'No se pudo verificar.');
       $('msg').textContent = ''; $('boxRes').hidden = false;
       if (!j.valido) {
@@ -73,7 +73,7 @@
       }
       var d = j.cert, p = window.PD_PERFIL(d.especialidad);
       $('badge').innerHTML = '<div class="ok-badge si"><span class="ic">✔</span><div><b>Certificado válido</b>Emitido por el Ministerio de Educación de la Provincia de Córdoba · DGETyFP</div></div>';
-      $('detalle').innerHTML = '<p style="margin:18px 0 0;color:#2a3760">El/la estudiante <b>cursó y aprobó el Plan Dual</b> (formación en ambientes de trabajo), en el marco de la ' + RES + '.</p>' +
+      $('detalle').innerHTML = '<p style="margin:18px 0 0;color:#2a3760">El/la estudiante <b>participó y aprobó el Plan Dual</b> durante el ciclo lectivo 2026, realizando sus prácticas en la empresa indicada, en el marco de la ' + RES + '.</p>' +
         '<dl class="datos">' +
         '<dt>Estudiante</dt><dd>' + esc(tit(d.estudiante)) + '</dd>' +
         '<dt>DNI</dt><dd>' + esc(d.dni) + '</dd>' +
@@ -82,7 +82,6 @@
         '<dt>Localidad</dt><dd>' + esc(tit(d.localidad)) + ' · Dpto. ' + esc(d.departamento) + '</dd>' +
         '<dt>Empresa</dt><dd>' + esc(d.empresa) + '</dd>' +
         '<dt>Código</dt><dd style="font-family:ui-monospace,Consolas,monospace">' + esc(c) + '</dd></dl>';
-      $('resol').textContent = 'El código QR de este certificado contiene el detalle de los saberes acreditados, además de las competencias y capacidades que el/la estudiante desarrolló durante las prácticas del Plan Dual, conforme a la ' + RES + ' del Ministerio de Educación de la Provincia de Córdoba.';
       $('pTit').textContent = p ? p.titulo : d.especialidad;
       $('areas').innerHTML = (p ? p.areas : []).map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('') || '<li>Según el perfil profesional de la especialidad.</li>';
       $('capac').innerHTML = (p ? p.capacidades : []).concat(window.PD_COMUNES).map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('');
