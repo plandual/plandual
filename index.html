@@ -298,6 +298,7 @@ footer b{color:#fff}
       <a href="consulta.html">Relevamiento</a>
       <a href="certificacion.html">Certificación</a>
       <a href="certificado.html">Mi certificado</a>
+      <a href="validar.html">Validar certificado</a>
       <a href="#preguntas">Preguntas</a>
       <a href="#contacto" class="btn btn-or" style="padding:8px 16px;color:#fff">Consultanos</a>
     </nav>
@@ -321,6 +322,7 @@ footer b{color:#fff}
         <a class="btn btn-ln" href="consulta.html">📝 Completar la consulta</a>
         <a class="btn btn-ln" href="certificacion.html">🎓 Cargar estudiantes a certificar</a>
         <a class="btn btn-ln" href="certificado.html">📜 Descargar mi certificado</a>
+        <a class="btn btn-ln" href="validar.html">✔ Validar un certificado</a>
       </div>
     </div>
     <div class="quote journey">
@@ -368,6 +370,34 @@ footer b{color:#fff}
 var h=PD_EMPRESAS.map(function(e){return '<div class="emp-logo" title="'+e.nombre+'"><img src="'+e.logo+'" alt="'+e.nombre+'" loading="lazy"></div>';}).join('');
 t.innerHTML=h+h.replace(/<div class="emp-logo"/g,'<div class="emp-logo" aria-hidden="true"');})();
 </script>
+
+<!-- VALIDAR CERTIFICADO -->
+<section class="valida-band" id="validar">
+  <div class="wrap valida-in">
+    <div class="valida-txt">
+      <div class="kicker" style="color:#F6C453">Verificación pública</div>
+      <h2>¿Querés comprobar que un certificado del Plan Dual es auténtico?</h2>
+      <p>Escaneá el código QR del dorso del certificado o ingresá su código de validación. Vas a ver si es válido, los datos del/de la estudiante y los saberes que acredita.</p>
+    </div>
+    <form class="valida-form" action="validar.html" method="get">
+      <label for="vcod">Código de validación</label>
+      <div class="valida-row"><input id="vcod" name="c" required maxlength="20" placeholder="PD26-XXXXX-XXXXX" autocomplete="off"><button class="btn btn-or" type="submit">Validar</button></div>
+      <small>No hace falta iniciar sesión. Cualquier persona puede verificarlo.</small>
+    </form>
+  </div>
+</section>
+<style>
+.valida-band{background:linear-gradient(135deg,#1B2E5E,#24407f);color:#fff;padding:34px 0;margin:26px 0 6px}
+.valida-in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.valida-band h2{font-family:Lora,Georgia,serif;font-size:clamp(22px,3vw,30px);margin:6px 0 8px;color:#fff;text-wrap:balance}
+.valida-band p{color:#d8e0f3;margin:0;max-width:560px}
+.valida-form{background:#fff;border-radius:16px;padding:18px;color:#1B2E5E;box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.valida-form label{display:block;font-size:11.5px;letter-spacing:1.4px;font-weight:900;color:#5A6685;text-transform:uppercase;margin-bottom:6px}
+.valida-row{display:flex;gap:8px;flex-wrap:wrap}
+.valida-row input{flex:1;min-width:0;font:inherit;font-family:ui-monospace,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;border:1.5px solid #E3E8F2;border-radius:10px;padding:11px 12px}
+.valida-form small{display:block;margin-top:8px;color:#5A6685}
+@media (max-width:760px){.valida-in{grid-template-columns:1fr}}
+</style>
 
 <!-- QUÉ ES -->
 <section class="sec" id="que-es">

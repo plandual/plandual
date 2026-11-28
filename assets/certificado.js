@@ -39,12 +39,12 @@
   var CSS = '' +
     '.cert{position:relative;width:1123px;height:794px;overflow:hidden;background:#fff;color:#2b2b2b;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.cert .fondo{position:absolute;left:0;top:0;width:1123px;height:794px;display:block}' +
-    '.cert .nom{position:absolute;left:226px;top:306px;width:670px;height:104px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-weight:500;text-transform:uppercase;color:#111;line-height:1.05;letter-spacing:1px}' +
-    '.cert .txt{position:absolute;left:98px;top:439px;width:923px;font-family:"Open Sans",Arial,sans-serif;font-weight:300;font-size:16.6px;line-height:24.4px;text-align:justify;color:#333;letter-spacing:.1px}' +
+    '.cert .nom{position:absolute;left:226px;top:306px;width:670px;height:104px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"PD Cormorant","Cormorant Garamond",Garamond,Georgia,serif;font-weight:500;text-transform:uppercase;color:#111;line-height:1.05;letter-spacing:1px}' +
+    '.cert .txt{position:absolute;left:98px;top:441px;width:923px;font-family:"PD Open Sans","Open Sans",Arial,sans-serif;font-weight:300;font-size:15.8px;line-height:22.1px;text-align:justify;color:#333}' +
     '.cert .txt p{margin:0}' +
     '.cert .emp{position:absolute;left:312px;top:684px;width:164px;height:54px;display:flex;align-items:center;justify-content:center;text-align:center}' +
     '.cert .emp img{max-width:164px;max-height:52px;object-fit:contain}' +
-    '.cert .emp b{font-family:"Open Sans",Arial,sans-serif;font-size:10px;line-height:1.1;font-weight:800;color:#2b2b2b;text-transform:uppercase}' +
+    '.cert .emp b{font-family:"PD Open Sans","Open Sans",Arial,sans-serif;font-size:10px;line-height:1.1;font-weight:800;color:#2b2b2b;text-transform:uppercase}' +
     '.cert .cq{position:absolute;left:868px;top:222px;width:82px;height:82px;image-rendering:pixelated}' +
     '.cert .cod{position:absolute;left:840px;top:306px;width:138px;text-align:center;font-family:"Open Sans",Arial,sans-serif;font-size:8px;letter-spacing:.6px;color:#555}';
 
@@ -53,7 +53,12 @@
     var l = document.createElement('link'); l.rel = 'stylesheet';
     l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Open+Sans:wght@300;400;600;800&display=swap';
     document.head.appendChild(l);
-    var s = document.createElement('style'); s.id = 'pdCertCss'; s.textContent = CSS; document.head.appendChild(s);
+    var F = BASE + 'assets/fonts/';
+    var FACES = '@font-face{font-family:"PD Open Sans";font-weight:300;font-style:normal;font-display:block;src:url(' + F + 'open-sans-latin-300-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}' +
+      '@font-face{font-family:"PD Open Sans";font-weight:300;font-style:normal;font-display:block;src:url(' + F + 'open-sans-latin-ext-300-normal.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}' +
+      '@font-face{font-family:"PD Open Sans";font-weight:400;font-style:normal;font-display:block;src:url(' + F + 'open-sans-latin-400-normal.woff2) format("woff2")}' +
+      '@font-face{font-family:"PD Cormorant";font-weight:500;font-style:normal;font-display:block;src:url(' + F + 'cormorant-garamond-latin-500-normal.woff2) format("woff2")}';
+    var s = document.createElement('style'); s.id = 'pdCertCss'; s.textContent = FACES + CSS; document.head.appendChild(s);
   }
   function tamNombre(n) { var l = String(n || '').length; return l <= 22 ? 44 : l <= 30 ? 38 : l <= 38 ? 32 : 27; }
 
@@ -99,7 +104,7 @@
   }
   function fuentes() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.all(['300 16px "Open Sans"', '500 40px "Cormorant Garamond"'].map(function (f) { return document.fonts.load(f).catch(function () {}); }))
+    return Promise.all(['300 16px "PD Open Sans"', '400 16px "PD Open Sans"', '500 40px "PD Cormorant"'].map(function (f) { return document.fonts.load(f).catch(function () {}); }))
       .then(function () { return document.fonts.ready; });
   }
   function esperar(el) {
