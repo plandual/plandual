@@ -47,7 +47,7 @@
   <section class="card" id="boxSab" hidden>
     <h2>Saberes acreditados</h2>
     <p class="hint" style="margin-bottom:12px">Detalle de los saberes acreditados, además de las competencias y capacidades en el marco de la Formación Dual.</p>
-    <div class="res"><p style="margin:0 0 8px">La presente certificación acredita la participación del/de la estudiante en una experiencia formativa del Plan Dual (Resolución Ministerial N.° 28/2026), en articulación entre la institución educativa y el sector productivo, y constituye un antecedente de su trayectoria de formación técnica.</p><p style="margin:0 0 8px">Los saberes y capacidades aquí reconocidos dan cuenta de aprendizajes desarrollados en situaciones vinculadas con el ámbito productivo, contribuyendo a la construcción de su perfil profesional y a la continuidad de su formación.</p><p style="margin:0;font-weight:900;font-size:13.5px">Esta certificación no otorga ni sustituye títulos técnicos, certificaciones de formación profesional ni habilitaciones laborales específicas.</p></div>
+    <div class="res"><p style="margin:0 0 8px">La presente certificación acredita la participación del/de la estudiante en una experiencia formativa de la Formación Dual (Resolución Ministerial N.° 28/2026), en articulación entre la institución educativa y el sector productivo, y constituye un antecedente de su trayectoria de formación técnica.</p><p style="margin:0 0 8px">Los saberes y capacidades aquí reconocidos dan cuenta de aprendizajes desarrollados en situaciones vinculadas con el ámbito productivo, contribuyendo a la construcción de su perfil profesional y a la continuidad de su formación.</p><p style="margin:0;font-weight:900;font-size:13.5px">Esta certificación no otorga ni sustituye títulos técnicos, certificaciones de formación profesional ni habilitaciones laborales específicas.</p></div>
     <h3 style="font-family:Lora,Georgia,serif;font-size:19px;margin:26px 0 0">Capacidades y aprendizajes del perfil profesional en la Formación Dual</h3>
     <p class="hint" style="margin:4px 0 0">Según el diseño curricular de la especialidad (Resolución Ministerial N.° 565/11) · <b id="pTit"></b></p>
     <div class="alc">
@@ -87,12 +87,12 @@
       if (!j.ok) throw new Error(j.error || 'No se pudo verificar.');
       $('msg').textContent = ''; $('boxRes').hidden = false;
       if (!j.valido) {
-        $('badge').innerHTML = '<div class="ok-badge no"><span class="ic">✖</span><div><b>Código no válido</b>No existe un certificado del Plan Dual con el código ' + esc(c) + '. Revisá que esté bien escrito.</div></div>';
+        $('badge').innerHTML = '<div class="ok-badge no"><span class="ic">✖</span><div><b>Código no válido</b>No existe un certificado de la Formación Dual con el código ' + esc(c) + '. Revisá que esté bien escrito.</div></div>';
         $('detalle').innerHTML = ''; return;
       }
       var d = j.cert, p = window.PD_PERFIL(d.especialidad);
       $('badge').innerHTML = '<div class="ok-badge si"><span class="ic">✔</span><div><b>Certificado válido</b>Emitido por el Ministerio de Educación de la Provincia de Córdoba · DGETyFP</div></div>';
-      $('detalle').innerHTML = '<p style="margin:18px 0 0;color:#2a3760">El/la estudiante <b>participó y aprobó el Plan Dual</b> durante el ciclo lectivo 2026, realizando sus prácticas en la empresa indicada, en el marco de la ' + RES + '.</p>' +
+      $('detalle').innerHTML = '<p style="margin:18px 0 0;color:#2a3760">El/la estudiante <b>participó y aprobó la Formación Dual</b> durante el ciclo lectivo 2026, realizando sus prácticas en la empresa indicada, en el marco de la ' + RES + '.</p>' +
         '<dl class="datos">' +
         '<dt>Estudiante</dt><dd>' + esc(tit(d.estudiante)) + '</dd>' +
         '<dt>DNI</dt><dd>' + esc(d.dni) + '</dd>' +

@@ -64,9 +64,9 @@
   function frente(d) {
     var logo = logoEmpresa(d.empresa);
     var nombre = String(d.estudiante || '').replace(/\s*,\s*/g, ' ');
-    return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert_frente.jpg" alt="">' +
+    return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert_frente.jpg?v=2" alt="">' +
       '<div class="nom" style="font-size:' + tamNombre(nombre) + 'px">' + esc(nombre) + '</div>' +
-      '<div class="txt"><p>Estudiante de 7.° año de la escuela ' + esc(d.institucion) + ', DNI N.° ' + esc(dniFmt(d.dni)) + ', ha participado durante el ciclo lectivo 2026 del Plan Dual, realizando sus Prácticas en la empresa ' + esc(String(d.empresa || '').replace(/\.\s*$/, '')) + '.</p>' +
+      '<div class="txt"><p>Estudiante de 7.° año de la escuela ' + esc(d.institucion) + ', DNI N.° ' + esc(dniFmt(d.dni)) + ', ha participado durante el ciclo lectivo 2026 de la Formación Dual, realizando sus Prácticas en la empresa ' + esc(String(d.empresa || '').replace(/\.\s*$/, '')) + '.</p>' +
       '<p>Se extiende el presente certificado en reconocimiento a su participación y compromiso con esta experiencia formativa, que promueve la articulación entre la educación técnica y el sector productivo.</p></div>' +
       '<div class="emp">' + (logo || '<b>' + esc(d.empresa || '') + '</b>') + '</div>' +
       '</div>';
@@ -74,7 +74,7 @@
 
   function dorso(d) {
     var url = urlValidar(d.codigo);
-    return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert_dorso.jpg" alt="">' +
+    return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert_dorso.jpg?v=2" alt="">' +
       qrImg(url, 160) + '<div class="cod">' + esc(d.codigo) + '</div></div>';
   }
 
