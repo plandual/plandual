@@ -72,7 +72,7 @@ tr.sel td{background:#FFF7EE}
       <div style="grid-column:1/-1"><label class="lb" for="e_institucion">Institución educativa</label><input id="e_institucion" required maxlength="120"></div>
       <div><label class="lb" for="e_localidad">Localidad</label><input id="e_localidad" required maxlength="80"></div>
       <div><label class="lb" for="e_especialidad">Especialidad</label><input id="e_especialidad" required maxlength="100"></div>
-      <div style="grid-column:1/-1"><label class="lb" for="e_empresa">Empresa Plan Dual</label><input id="e_empresa" maxlength="120"></div>
+      <div style="grid-column:1/-1"><label class="lb" for="e_empresa">Empresa/s (si son varias, separalas con ;)</label><input id="e_empresa" maxlength="120"></div>
     </div>
     <div class="acts"><button class="btn" id="eGuardar">Guardar cambios</button><button type="button" class="btn ln" id="eCancelar">Cancelar</button><span class="msg" id="emsg" role="status"></span></div>
   </form>
@@ -86,7 +86,7 @@ tr.sel td{background:#FFF7EE}
 <script src="assets/acceso.js"></script>
 <script src="assets/perfiles.js"></script>
 <script src="assets/empresas.js"></script>
-<script src="assets/certificado.js?v=9"></script>
+<script src="assets/certificado.js?v=10"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };

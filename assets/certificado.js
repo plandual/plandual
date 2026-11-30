@@ -44,6 +44,10 @@
     '.cert .txt p{margin:0}' +
     '.cert .emp{position:absolute;left:312px;top:684px;width:164px;height:54px;display:flex;align-items:center;justify-content:center;text-align:center}' +
     '.cert .emp img{max-width:164px;max-height:52px;object-fit:contain}' +
+    '.cert .emp.multi{left:150px;width:326px;gap:10px;justify-content:flex-end}' +
+    '.cert .emp.multi img{max-width:150px;max-height:46px}' +
+    '.cert .emp.n3 img{max-width:98px;max-height:42px}.cert .emp.n4 img{max-width:72px;max-height:38px}' +
+    '.cert .emp.multi b{max-width:100px}' +
     '.cert .emp b{font-family:"PD Open Sans","Open Sans",Arial,sans-serif;font-size:10px;line-height:1.1;font-weight:800;color:#2b2b2b;text-transform:uppercase}' +
     '.cert .cq{position:absolute;left:868px;top:222px;width:82px;height:82px;image-rendering:pixelated}' +
     '.cert .cod{position:absolute;left:840px;top:306px;width:138px;text-align:center;font-family:"Open Sans",Arial,sans-serif;font-size:8px;letter-spacing:.6px;color:#555}';
@@ -61,14 +65,18 @@
   }
   function tamNombre(n) { var l = String(n || '').length; return l <= 22 ? 44 : l <= 30 ? 38 : l <= 38 ? 32 : 27; }
 
+  function empresas(d) { return String(d.empresa || '').split(/\s*;\s*/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function listaY(l) { return l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]; }
   function frente(d) {
-    var logo = logoEmpresa(d.empresa);
+    var emps = empresas(d);
+    var logos = emps.map(function (e) { return logoEmpresa(e) || '<b>' + esc(e) + '</b>'; });
+    var multi = emps.length > 1;
     var nombre = String(d.estudiante || '').replace(/\s*,\s*/g, ' ');
     return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert_frente.jpg?v=2" alt="">' +
       '<div class="nom" style="font-size:' + tamNombre(nombre) + 'px">' + esc(nombre) + '</div>' +
-      '<div class="txt"><p>Estudiante de 7.° año de la escuela ' + esc(d.institucion) + ', DNI N.° ' + esc(dniFmt(d.dni)) + ', ha participado durante el ciclo lectivo 2026 de la Formación Dual, realizando sus Prácticas en la empresa ' + esc(String(d.empresa || '').replace(/\.\s*$/, '')) + '.</p>' +
+      '<div class="txt"><p>Estudiante de 7.° año de la escuela ' + esc(d.institucion) + ', DNI N.° ' + esc(dniFmt(d.dni)) + ', ha participado durante el ciclo lectivo 2026 de la Formación Dual, realizando sus Prácticas en ' + (multi ? 'las empresas ' : 'la empresa ') + esc(listaY(emps)) + (/\.$/.test(listaY(emps)) ? '' : '.') + '</p>' +
       '<p>Se extiende el presente certificado en reconocimiento a su participación y compromiso con esta experiencia formativa, que promueve la articulación entre la educación técnica y el sector productivo.</p></div>' +
-      '<div class="emp">' + (logo || '<b>' + esc(d.empresa || '') + '</b>') + '</div>' +
+      '<div class="emp' + (multi ? ' multi n' + Math.min(emps.length, 4) : '') + '">' + logos.slice(0, 4).join('') + '</div>' +
       '</div>';
   }
 

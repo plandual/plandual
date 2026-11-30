@@ -38,6 +38,15 @@ input:focus,select:focus{outline:2px solid var(--orange2);border-color:transpare
 .sn label:has(input:checked){border-color:var(--navy);background:#EEF2FA}
 .fija{background:var(--light);border-radius:12px;padding:14px;margin-bottom:14px}
 .fija p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.empesc{margin-top:14px}
+.chipsel{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chipsel .ce{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:6px 8px 6px 12px;font-weight:700;font-size:13.5px}
+.chipsel .ce button{border:0;background:none;color:var(--red);font-weight:900;cursor:pointer;font-size:15px;line-height:1;padding:0 4px}
+.chipsel.pick label{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:13.5px;background:#fff}
+.chipsel.pick label:has(input:checked){border-color:var(--navy);background:#EEF2FA}
+.chipsel.pick input{width:auto}
+.addemp{display:flex;gap:8px;flex-wrap:wrap}.addemp input{flex:1;min-width:200px}
+.mini{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:900 14px Lato,sans-serif;cursor:pointer;text-decoration:none}
 .btn.ln{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
@@ -88,12 +97,18 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           <div><label class="lb" for="localidad">Localidad *</label><input id="localidad" required maxlength="80" placeholder="Ej.: San Francisco"></div>
           <div><label class="lb" for="institucion">Institución educativa *</label><input id="institucion" list="lEsc" required maxlength="120" placeholder="Escribí o elegí de la lista"></div>
         </div>
+        <div class="empesc">
+          <span class="lb">Empresas con las que tu escuela realiza el Plan Dual</span>
+          <div class="chipsel" id="empEsc"></div>
+          <div class="addemp"><input id="empNueva" list="lEmp" maxlength="120" placeholder="Agregar empresa (razón social o nombre)"><button type="button" class="btn ln sm" id="empAdd">+ Agregar</button></div>
+          <p class="mini">Cargá una vez todas las empresas de la escuela. Después, en cada estudiante, marcás en cuál (o cuáles) hizo sus prácticas.</p>
+        </div>
       </div>
       <div class="grid">
         <div><label class="lb" for="estudiante">Apellido y nombre del estudiante *</label><input id="estudiante" required maxlength="120" placeholder="PÉREZ, Juan Martín"></div>
         <div><label class="lb" for="dni">DNI *</label><input id="dni" required inputmode="numeric" maxlength="10" placeholder="Solo números"></div>
         <div><label class="lb" for="especialidad">Especialidad *</label><input id="especialidad" list="lEspec" required maxlength="100" placeholder="Ej.: Electromecánica"></div>
-        <div><label class="lb" for="empresa">Empresa Plan Dual</label><input id="empresa" list="lEmp" maxlength="120" placeholder="Razón social o nombre"></div>
+        <div class="full"><span class="lb">Empresa/s donde realizó las prácticas *</span><div class="chipsel pick" id="empPick"></div><input type="hidden" id="empresa"><p class="mini" id="empHint">Primero agregá las empresas de la escuela en el recuadro de arriba.</p></div>
         <div><span class="lb">¿Cumple con el 80% de asistencia? *</span><div class="sn"><label><input type="radio" name="asistencia" value="Sí" required> Sí</label><label><input type="radio" name="asistencia" value="No"> No</label></div></div>
         <div><span class="lb">¿Está en condiciones de acreditar el Plan Dual? *</span><div class="sn"><label><input type="radio" name="acredita" value="Sí" required> Sí</label><label><input type="radio" name="acredita" value="No"> No</label></div></div>
       </div>
@@ -119,6 +134,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <script src="assets/config.js"></script>
 <script src="assets/preguntas.js"></script>
 <script src="assets/acceso.js"></script>
+<script src="assets/empresas.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -164,8 +180,48 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     filas.forEach(function(f){ esc_[f.institucion] = 1; });
     $('chips').innerHTML = '<span class="chip">'+filas.length+' estudiantes</span><span class="chip">✅ '+si+' acreditan</span>' + (admin ? '<span class="chip">🏫 '+Object.keys(esc_).length+' escuelas</span>' : '');
     var emp = {}; filas.forEach(function(f){ if (f.empresa) emp[f.empresa] = 1; });
-    $('lEmp').innerHTML = Object.keys(emp).map(function(e){ return '<option value="'+esc(e)+'">'; }).join('');
+    filas.forEach(function(f){ partir(f.empresa).forEach(function(x){ emp[x] = 1; }); });
+    (window.PD_EMPRESAS || []).forEach(function(x){ emp[x.nombre] = 1; });
+    $('lEmp').innerHTML = Object.keys(emp).filter(function(e){ return e.indexOf(';') < 0; }).map(function(e){ return '<option value="'+esc(e)+'">'; }).join('');
+    pintarEmpresas(partir($('empresa').value));
   }
+
+  /* ---- Empresas por escuela (una escuela puede tener muchas empresas) ---- */
+  var SEP = '; ';
+  function partir(v){ return String(v || '').split(/\s*;\s*/).map(function(x){ return x.trim(); }).filter(Boolean); }
+  function claveEsc(){ return 'pdEmpEsc|' + $('institucion').value.trim().toUpperCase(); }
+  function guardadas(){ try { return JSON.parse(localStorage.getItem(claveEsc()) || '[]'); } catch(e){ return []; } }
+  function guardar(l){ try { localStorage.setItem(claveEsc(), JSON.stringify(l)); } catch(e){} }
+  function empresasEscuela(){
+    var esc0 = $('institucion').value.trim().toUpperCase(), set = {}, out = [];
+    guardadas().concat.apply(guardadas(), filas.filter(function(f){ return String(f.institucion).trim().toUpperCase() === esc0; }).map(function(f){ return partir(f.empresa); }))
+      .forEach(function(e){ var k = e.toUpperCase(); if (!set[k]) { set[k] = 1; out.push(e); } });
+    return out;
+  }
+  function pintarEmpresas(marcadas){
+    var lista = empresasEscuela();
+    if (marcadas) marcadas.forEach(function(m){ if (lista.map(function(x){ return x.toUpperCase(); }).indexOf(m.toUpperCase()) < 0) lista.push(m); });
+    var sel = marcadas || partir($('empresa').value);
+    $('empEsc').innerHTML = lista.length ? lista.map(function(e){ return '<span class="ce">' + esc(e) + '<button type="button" title="Quitar de la lista" data-q="' + esc(e) + '">×</button></span>'; }).join('') : '<span class="mini">Todavía no agregaste empresas.</span>';
+    $('empPick').innerHTML = lista.map(function(e){ var on = sel.some(function(x){ return x.toUpperCase() === e.toUpperCase(); }); return '<label><input type="checkbox" value="' + esc(e) + '"' + (on ? ' checked' : '') + '> ' + esc(e) + '</label>'; }).join('');
+    $('empHint').hidden = lista.length > 0;
+    sincronizar();
+  }
+  function sincronizar(){ $('empresa').value = [].map.call(document.querySelectorAll('#empPick input:checked'), function(i){ return i.value; }).join(SEP); }
+  $('empPick').onchange = sincronizar;
+  $('empAdd').onclick = function(){
+    var v = $('empNueva').value.trim(); if (!v) return;
+    var l = guardadas(); if (l.map(function(x){ return x.toUpperCase(); }).indexOf(v.toUpperCase()) < 0) l.push(v); guardar(l);
+    $('empNueva').value = ''; var m = partir($('empresa').value); pintarEmpresas(m);
+  };
+  $('empNueva').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); $('empAdd').click(); } });
+  $('empEsc').onclick = function(e){
+    var q = e.target.dataset && e.target.dataset.q; if (!q) return;
+    guardar(guardadas().filter(function(x){ return x.toUpperCase() !== q.toUpperCase(); }));
+    pintarEmpresas(partir($('empresa').value).filter(function(x){ return x.toUpperCase() !== q.toUpperCase(); }));
+  };
+  $('institucion').addEventListener('change', function(){ pintarEmpresas([]); });
+  pintarEmpresas([]);
   $('buscar').oninput = pintar;
 
   $('tb').onclick = function(e){
@@ -175,6 +231,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       editId = f.id;
       ['departamento','localidad','institucion','estudiante','dni','especialidad','empresa'].forEach(function(k){ $(k).value = f[k] || ''; });
       ['asistencia','acredita'].forEach(function(k){ var r = document.querySelector('input[name="'+k+'"][value="'+f[k]+'"]'); if (r) r.checked = true; });
+      pintarEmpresas(partir(f.empresa));
       $('fTit').textContent = 'Editar estudiante'; $('guardar').textContent = 'Guardar cambios'; $('cancelar').hidden = false;
       $('boxForm').scrollIntoView({ behavior: 'smooth' }); $('estudiante').focus();
     }
@@ -187,6 +244,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
   function limpiarEstudiante(){
     editId = null; ['estudiante','dni','empresa'].forEach(function(k){ $(k).value = ''; });
+    pintarEmpresas([]);
     document.querySelectorAll('.sn input').forEach(function(r){ r.checked = false; });
     $('fTit').textContent = 'Agregar estudiante'; $('guardar').textContent = 'Guardar estudiante'; $('cancelar').hidden = true;
   }
@@ -200,6 +258,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     ['departamento','localidad','institucion','estudiante','dni','especialidad','empresa'].forEach(function(k){ d[k] = $(k).value.trim(); });
     ['asistencia','acredita'].forEach(function(k){ var r = document.querySelector('input[name="'+k+'"]:checked'); d[k] = r ? r.value : ''; });
     if (d.dni.length < 7) return alertar('El DNI debe tener 7 u 8 números.', true);
+    if (!d.empresa) return alertar('Marcá la empresa (o las empresas) donde el estudiante hizo sus prácticas.', true);
     try { var g = {}; FIJOS.forEach(function(k){ g[k] = d[k]; }); localStorage.setItem('pdCertFijos', JSON.stringify(g)); } catch(err){}
     $('guardar').disabled = true; alertar('Guardando…');
     var editando = !!editId;
