@@ -4,6 +4,12 @@
    Se muestran en el dorso del certificado (página de validación).
    «areas»: áreas de competencia del perfil · «capacidades»: saberes y capacidades que acredita. */
 window.PD_PERFILES = [
+  { re: /[oó]ptic/i, titulo: 'Técnico en Óptica Oftálmica e Instrumental', pdf: 'OPTICA.pdf', areas: [], capacidades: [] },
+  { re: /avi[oó]nic|aeron[aá]ut/i, titulo: 'Técnico Aviónico', pdf: 'AERONAUTICA.pdf', areas: [], capacidades: [] },
+  { re: /miner/i, titulo: 'Técnico en Minería', pdf: 'MINERIA.pdf', areas: [], capacidades: [] },
+  { re: /aliment/i, titulo: 'Técnico en Industrias de los Alimentos', pdf: 'ALIMENTOS.pdf', areas: [], capacidades: [] },
+  { re: /proceso/i, titulo: 'Técnico en Industrias de Procesos', pdf: 'PROCESOS.pdf', areas: [], capacidades: [] },
+  { re: /qu[ií]mic/i, titulo: 'Técnico Químico', pdf: 'QUIMICA.pdf', areas: [], capacidades: [] },
   { re: /electromec/i, titulo: 'Técnico en Equipos e Instalaciones Electromecánicas',
     alcance: ["Proyectar equipos e instalaciones mecánicas, electromecánicas, neumáticas, oleohidráulicas, eléctricas y de control, herramientas y dispositivos.", "Realizar ensayos de materiales y ensayos eléctricos, mecánicos y electromecánicos.", "Operar equipos e instalaciones y dispositivos de accionamiento y control de la producción y máquinas herramienta.", "Realizar los mantenimientos predictivo, preventivo, funcional operativo y correctivo de componentes, equipos e instalaciones.", "Montar dispositivos y componentes de equipos e instalaciones mecánicas, eléctricas y electromecánicas.", "Instalar líneas de consumo y distribución de energía eléctrica de baja y media tensión.", "Realizar la selección, asesoramiento y comercialización de equipamiento e instalaciones electromecánicas.", "Generar emprendimientos."], pdf: 'ELECTROMECANICA.pdf',
     areas: [
