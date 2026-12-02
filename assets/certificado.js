@@ -53,11 +53,11 @@
     '.cert .bul{position:absolute;left:96px;top:295px;width:860px;font-family:"PD Open Sans","Open Sans",Arial,sans-serif;font-weight:380;color:#3a3a3a;margin:0;padding:0;list-style:none}' +
     '.cert .bul li{position:relative;padding-left:11px}' +
     '.cert .bul li:before{content:"•";position:absolute;left:1px}' +
-    '.cert .bul li.c{max-width:448px}' +
+    '.cert .bul li.c{max-width:800px}' +
     '.cert .cq{position:absolute;width:77px;height:77px;image-rendering:pixelated}' +
-    '.cert .cq1{left:550px;top:358px}.cert .cq2{left:923px;top:474px}' +
+    '.cert .cq1{left:923px;top:352px}.cert .cq2{left:923px;top:474px}' +
     '.cert .qcap{position:absolute;width:150px;text-align:center;font-family:"PD Open Sans","Open Sans",Arial,sans-serif;font-size:7.5px;letter-spacing:.3px;color:#555;line-height:1.25}' +
-    '.cert .qc1{left:514px;top:437px}.cert .qc2{left:887px;top:553px}';
+    '.cert .qc1{left:887px;top:431px}.cert .qc2{left:887px;top:553px}';
 
   function estilos() {
     if (document.getElementById('pdCertCss')) return;
