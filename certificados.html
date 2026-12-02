@@ -55,6 +55,20 @@ tr.sel td{background:#FFF7EE}
     <div id="vista"></div>
   </section>
 
+  <section class="card" id="boxAlc" hidden>
+    <h2>Alcance del perfil profesional por especialidad</h2>
+    <p class="hint">Lo que cargues acá aparece en la página de validación (QR) de todos los certificados de esa especialidad. Si no cargás nada, se usa el texto del 3.1 del diseño curricular (Res. 565/11).</p>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div><label class="lb" for="a_esp">Especialidad</label><select id="a_esp"></select></div>
+      <div><label class="lb" for="a_titulo">Título del perfil</label><input id="a_titulo" maxlength="150"></div>
+      <div style="grid-column:1/-1"><label class="lb" for="a_seccion">Título de la sección</label><input id="a_seccion" maxlength="150" placeholder="3.1. Alcance del Perfil Profesional"></div>
+      <div style="grid-column:1/-1"><label class="lb" for="a_intro">Introducción</label><textarea id="a_intro" rows="3"></textarea></div>
+      <div style="grid-column:1/-1"><label class="lb" for="a_items">Capacidades / alcances (uno por renglón)</label><textarea id="a_items" rows="9"></textarea></div>
+      <div style="grid-column:1/-1"><label class="lb" for="a_cierre">Párrafo/s de cierre (uno por renglón)</label><textarea id="a_cierre" rows="4"></textarea></div>
+    </div>
+    <div class="acts"><button class="btn" id="a_guardar" type="button">Guardar alcance</button><span class="msg" id="a_msg" role="status"></span></div>
+  </section>
+  <style>textarea{font:inherit;color:inherit;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;resize:vertical}</style>
   <section class="card" id="boxEmp" hidden>
     <div class="tools"><div><h2>Empresas: logos y autorizaciones</h2><p class="hint" style="margin:0">Autorizaciones firmadas de uso de denominación, marca y logotipo. Se abren en Google Drive (acceso restringido al equipo técnico).</p></div>
     <a class="btn ln sm" id="carpetaAut" target="_blank" rel="noopener">📁 Abrir carpeta en Drive</a></div>
@@ -73,6 +87,9 @@ tr.sel td{background:#FFF7EE}
       <div><label class="lb" for="e_localidad">Localidad</label><input id="e_localidad" required maxlength="80"></div>
       <div><label class="lb" for="e_especialidad">Especialidad</label><input id="e_especialidad" required maxlength="100"></div>
       <div style="grid-column:1/-1"><label class="lb" for="e_empresa">Empresa/s (si son varias, separalas con ;)</label><input id="e_empresa" maxlength="120"></div>
+      <div><label class="lb" for="e_cue">CUE de la escuela</label><input id="e_cue" inputmode="numeric" maxlength="12"></div>
+      <div><label class="lb" for="e_cuit">CUIT de la/s empresa/s (separá con ;)</label><input id="e_cuit" maxlength="200"></div>
+      <div><label class="lb" for="e_horas">Carga horaria total (hs reloj: FAT + práctica 7.º)</label><input id="e_horas" inputmode="numeric" maxlength="6"></div>
     </div>
     <div class="acts"><button class="btn" id="eGuardar">Guardar cambios</button><button type="button" class="btn ln" id="eCancelar">Cancelar</button><span class="msg" id="emsg" role="status"></span></div>
   </form>
@@ -85,8 +102,9 @@ tr.sel td{background:#FFF7EE}
 <script src="assets/config.js"></script>
 <script src="assets/acceso.js"></script>
 <script src="assets/perfiles.js"></script>
+<script src="assets/alcances.js"></script>
 <script src="assets/empresas.js"></script>
-<script src="assets/certificado.js?v=10"></script>
+<script src="assets/certificado.js?v=11"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -110,6 +128,7 @@ tr.sel td{background:#FFF7EE}
       return PDAcceso.llamar({ accion: 'certListar' }).then(function(l){
         editables = {};
         if (l.ok && !l.consulta) (l.filas || []).forEach(function(f){ editables[String(f.dni)] = f; });
+        if (l.ok && l.admin && !l.consulta) iniciarAlcances();
         pintar();
       });
     }).catch(function(e){ $('pmsg').className = 'msg err'; $('pmsg').textContent = e.message; });
@@ -140,7 +159,7 @@ tr.sel td{background:#FFF7EE}
       $('boxPrev').scrollIntoView({ behavior: 'smooth' });
     }
   };
-  var CAMPOS = ['estudiante','dni','institucion','localidad','departamento','especialidad','empresa'];
+  var CAMPOS = ['estudiante','dni','institucion','localidad','departamento','especialidad','empresa','cue','cuit','horas'];
   function abrirEdicion(dni){
     editC = editables[dni]; if (!editC) return;
     CAMPOS.forEach(function(k){ $('e_' + k).value = editC[k] || ''; });
@@ -149,7 +168,7 @@ tr.sel td{background:#FFF7EE}
   $('eCancelar').onclick = function(){ $('dlgEd').hidden = true; };
   $('fEd').onsubmit = function(ev){
     ev.preventDefault();
-    var d = { id: editC.id, asistencia: editC.asistencia, acredita: editC.acredita };
+    var d = { id: editC.id, asistencia: editC.asistencia, acredita: editC.acredita, resolucion: editC.resolucion || '565/11' };
     CAMPOS.forEach(function(k){ d[k] = $('e_' + k).value.trim(); });
     var b = $('eGuardar'); b.disabled = true; $('emsg').className = 'msg'; $('emsg').textContent = 'Guardando…';
     PDAcceso.llamar({ accion: 'certGuardar', datos: JSON.stringify(d) }).then(function(j){
@@ -158,6 +177,34 @@ tr.sel td{background:#FFF7EE}
       entrar(PDAcceso.sesion());
     }).catch(function(e){ $('emsg').className = 'msg err'; $('emsg').textContent = e.message; })
       .then(function(){ b.disabled = false; });
+  };
+  var ALCS = [];
+  function itemTxt(a){ return typeof a === 'string' ? a : (a.t + (a.d ? ' ' + a.d : '')); }
+  function cargarAlc(){
+    var esp = $('a_esp').value, def = (window.PD_ALCANCE && PD_ALCANCE(esp)) || {};
+    var ed = ALCS.filter(function(a){ return a.clave === esp; })[0];
+    var src = ed && ed.items && ed.items.length ? ed : null;
+    $('a_titulo').value = (src && src.titulo) || def.titulo || '';
+    $('a_seccion').value = (src && src.seccion) || def.seccion || '3.1. Alcance del Perfil Profesional';
+    $('a_intro').value = (src && src.intro) || def.intro || '';
+    $('a_items').value = (src ? src.items : (def.items || []).map(itemTxt)).join('\n');
+    $('a_cierre').value = (src ? src.cierre : (def.cierre || [])).join('\n');
+    $('a_msg').className = 'msg'; $('a_msg').textContent = src ? 'Texto editado (actualizado ' + (ed.fecha || '') + ').' : 'Texto del diseño curricular (todavía sin editar).';
+  }
+  function iniciarAlcances(){
+    if (!window.PD_ESPECIALIDADES || $('a_esp').options.length) return;
+    $('a_esp').innerHTML = PD_ESPECIALIDADES.map(function(e){ return '<option>' + esc(e.nombre) + '</option>'; }).join('');
+    $('boxAlc').hidden = false;
+    PDAcceso.post({ accion: 'alcances' }).then(function(r){ ALCS = (r && r.alcances) || []; cargarAlc(); }).catch(cargarAlc);
+  }
+  $('a_esp').onchange = cargarAlc;
+  $('a_guardar').onclick = function(){
+    var b = this; b.disabled = true; $('a_msg').className = 'msg'; $('a_msg').textContent = 'Guardando…';
+    var d = { clave: $('a_esp').value, titulo: $('a_titulo').value.trim(), seccion: $('a_seccion').value.trim(), intro: $('a_intro').value.trim(), items: $('a_items').value.trim(), cierre: $('a_cierre').value.trim() };
+    PDAcceso.llamar({ accion: 'alcanceGuardar', datos: JSON.stringify(d) }).then(function(j){
+      if (!j.ok) throw new Error(j.error || 'No se pudo guardar.');
+      ALCS = j.alcances || []; cargarAlc(); $('a_msg').className = 'msg ok'; $('a_msg').textContent = '✔ Guardado. Ya se ve en la validación de los certificados de ' + d.clave + '.';
+    }).catch(function(e){ $('a_msg').className = 'msg err'; $('a_msg').textContent = e.message; }).then(function(){ b.disabled = false; });
   };
   $('todos').onchange = function(){ var on = this.checked; visibles().forEach(function(c){ if (on) delete quitados[c.codigo]; else quitados[c.codigo] = 1; }); pintar(); };
   $('fEsc').onchange = pintar; $('buscar').oninput = pintar;

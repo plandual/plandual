@@ -47,7 +47,7 @@
   <section class="card" id="boxSab" hidden>
     <h2>Saberes acreditados</h2>
     <p class="hint" style="margin-bottom:12px">Detalle de los saberes acreditados, además de las competencias y capacidades en el marco de la Formación Dual.</p>
-    <div class="res"><p style="margin:0 0 8px">La presente certificación acredita la participación del/de la estudiante en una experiencia formativa de la Formación Dual (Resolución Ministerial N.° 28/2026), en articulación entre la institución educativa y el sector productivo, y constituye un antecedente de su trayectoria de formación técnica.</p><p style="margin:0 0 8px">Los saberes y capacidades aquí reconocidos dan cuenta de aprendizajes desarrollados en situaciones vinculadas con el ámbito productivo, contribuyendo a la construcción de su perfil profesional y a la continuidad de su formación.</p><p style="margin:0;font-weight:900;font-size:13.5px">Esta certificación no otorga ni sustituye títulos técnicos, certificaciones de formación profesional ni habilitaciones laborales específicas.</p></div>
+    <div class="res"><p style="margin:0 0 8px">Quienes suscriben certifican que el/la estudiante ha desarrollado, aplicado y acreditado en entorno real de trabajo las siguientes capacidades y Alcance del Perfil Profesional, definidos según el plan de Formación Dual acordado entre el Ministerio, la institución educativa y la empresa u organización.</p><p style="margin:0 0 8px">Esta certificación jerarquiza y complementa el título de egreso de Educación Secundaria Técnica, acreditando saberes y competencias en entorno real de trabajo como antecedente formativo y de idoneidad ante los sectores socio-productivos, científico-tecnológicos y comunitarios, y resulta válida para la continuidad de estudios y acumulación de créditos académicos según la normativa vigente (Resolución Ministerial N.° 340/25).</p><p style="margin:0">Cuenta con reconocimiento oficial del Ministerio de Educación de la Provincia de Córdoba (Resoluciones Ministeriales N.° 28/2026 y 209/2026). No sustituye ni otorga títulos oficiales ni certificaciones habilitantes de formación profesional o capacitación laboral, sino que acredita el trayecto de Formación Dual cumplido.</p></div>
     <h3 style="font-family:Lora,Georgia,serif;font-size:19px;margin:26px 0 0">Capacidades y aprendizajes del perfil profesional en la Formación Dual</h3>
     <p class="hint" style="margin:4px 0 0">Según el diseño curricular de la especialidad (Resolución Ministerial N.° 565/11) · <b id="pTit"></b></p>
     <div class="alc">
@@ -71,6 +71,7 @@
 <script src="assets/acceso.js"></script>
 <script src="assets/perfiles.js"></script>
 <script src="assets/alcances.js"></script>
+<script>window.PDInst = function (t) { return String(t || '').replace(/^(IPEMyT|IPETyM|IPEM|IPET|IPEA|IPEAyT)\s*(N\.?\s*[°º]?\s*)?(\d+)/i, function (m, a, b, n) { return a + ' N.° ' + n; }).replace(/"([^"]+)"/g, '“$1”'); };</script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -83,7 +84,8 @@
     c = String(c||'').trim().toUpperCase();
     $('cod').value = c; $('msg').className = 'msg'; $('msg').textContent = 'Verificando…';
     $('boxRes').hidden = true; $('boxSab').hidden = true;
-    PDAcceso.post({ accion: 'certValidar', codigo: c }).then(function(j){
+    var pAlc = PDAcceso.post({ accion: 'alcances' }).then(function(r){ ALC = (r && r.alcances) || []; }).catch(function(){ ALC = []; });
+    PDAcceso.post({ accion: 'certValidar', codigo: c }).then(function(j){ return pAlc.then(function(){ return j; }); }).then(function(j){
       if (!j.ok) throw new Error(j.error || 'No se pudo verificar.');
       $('msg').textContent = ''; $('boxRes').hidden = false;
       if (!j.valido) {
@@ -92,17 +94,19 @@
       }
       var d = j.cert, p = window.PD_PERFIL(d.especialidad);
       $('badge').innerHTML = '<div class="ok-badge si"><span class="ic">✔</span><div><b>Certificado válido</b>Emitido por el Ministerio de Educación de la Provincia de Córdoba · DGETyFP</div></div>';
-      $('detalle').innerHTML = '<p style="margin:18px 0 0;color:#2a3760">El/la estudiante <b>participó y aprobó la Formación Dual</b> durante el ciclo lectivo 2026, realizando sus prácticas en la empresa indicada, en el marco de la ' + RES + '.</p>' +
+      $('detalle').innerHTML = '<p style="margin:18px 0 0;color:#2a3760">El/la estudiante <b>participó y aprobó la Formación Dual</b> durante el ciclo lectivo 2026, en el marco del régimen de Formación Dual de la Provincia de Córdoba (Resoluciones Ministeriales N.° 28/2026 y 209/2026).</p>' +
         '<dl class="datos">' +
         '<dt>Estudiante</dt><dd>' + esc(tit(d.estudiante)) + '</dd>' +
         '<dt>DNI</dt><dd>' + esc(d.dni) + '</dd>' +
-        '<dt>Especialidad</dt><dd>' + esc(p ? p.titulo : d.especialidad) + '</dd>' +
-        '<dt>Institución</dt><dd>' + esc(d.institucion) + '</dd>' +
+        '<dt>Especialidad</dt><dd>' + esc(d.especialidad) + ' — Resolución de Plan de Estudio N.° ' + esc(d.resolucion || '565/11') + '</dd>' +
+        '<dt>Institución</dt><dd>' + esc(window.PDInst ? PDInst(d.institucion) : d.institucion) + (d.cue ? ' — CUE N.° ' + esc(d.cue) : '') + '</dd>' +
         '<dt>Localidad</dt><dd>' + esc(tit(d.localidad)) + ' · Dpto. ' + esc(d.departamento) + '</dd>' +
-        '<dt>Empresa</dt><dd>' + esc(d.empresa) + '</dd>' +
+        '<dt>Empresa formadora</dt><dd>' + esc(d.empresa) + (d.cuit ? ' — CUIT N.° ' + esc(d.cuit) : '') + '</dd>' +
+        (d.horas ? '<dt>Carga horaria</dt><dd>' + esc(d.horas) + ' horas reloj — Ciclo lectivo 2026</dd>' : '') +
         '<dt>Código</dt><dd style="font-family:ui-monospace,Consolas,monospace">' + esc(c) + '</dd></dl>';
       $('pTit').textContent = (window.PD_ALCANCE && PD_ALCANCE(d.especialidad) || p || {}).titulo || d.especialidad;
       var al = window.PD_ALCANCE && PD_ALCANCE(d.especialidad);
+      var ed = alcEditado(d.especialidad); if (ed) { al = Object.assign({}, al || {}, ed); $('pTit').textContent = ed.titulo || $('pTit').textContent; }
       var items = al && al.items && al.items.length ? al.items : (p && p.alcance ? p.alcance : []);
       $('alcSec').textContent = (al && al.seccion) || '3.1. Alcance del Perfil Profesional';
       $('alcMarco').hidden = !(al && al.marco); $('alcMarco').textContent = (al && al.marco) || '';
@@ -112,11 +116,19 @@
       $('alcNota').hidden = !(al && al.nota); $('alcNota').textContent = al && al.nota ? '* ' + al.nota : '';
       $('areas').innerHTML = (p ? p.areas : []).map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('') || '<li>Según el perfil profesional de la especialidad.</li>';
       var dup = p && p.alcance && p.areas.every(function(a){ return p.alcance.indexOf(a) > -1; });
-      $('hComp').hidden = $('areas').hidden = !!dup || !!(window.PD_ALCANCE && PD_ALCANCE(d.especialidad) && PD_ALCANCE(d.especialidad).items.length);
+      $('hComp').hidden = $('areas').hidden = !!dup || !!(al && al.items && al.items.length);
       $('capac').innerHTML = (p ? p.capacidades : []).concat(window.PD_COMUNES).map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('');
-      $('fuente').innerHTML = 'Fuente: perfil profesional del diseño curricular de la especialidad, Resolución Ministerial N.° 565/11 (Educación Secundaria Técnica, Ministerio de Educación de Córdoba)' + (p ? ' · <a href="' + SIPEC + p.pdf + '" target="_blank" rel="noopener" style="color:#C55A11">ver documento</a>' : '') + '.';
+      $('fuente').innerHTML = 'Fuente: perfil profesional del diseño curricular de la especialidad, Resolución Ministerial N.° 565/11 (Educación Secundaria Técnica, Ministerio de Educación de Córdoba)' + (PD_PLAN_PDF(d.especialidad) ? ' · <a href="' + PD_PLAN_PDF(d.especialidad) + '" target="_blank" rel="noopener" style="color:#C55A11">ver plan de estudio</a>' : '') + '.';
       $('boxSab').hidden = false;
     }).catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message; });
+  }
+  var ALC = [];
+  function norm(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  function alcEditado(esp){
+    var t = (window.PD_ALCANCE && PD_ALCANCE(esp) || {}).titulo;
+    var e = ALC.filter(function(a){ return norm(a.clave) === norm(esp) || (t && (PD_ALCANCE(a.clave) || {}).titulo === t); })[0];
+    if (!e || !(e.items && e.items.length)) return null;
+    return { titulo: e.titulo || undefined, seccion: e.seccion || '3.1. Alcance del Perfil Profesional', intro: e.intro, items: e.items, cierre: e.cierre };
   }
   $('f').onsubmit = function(e){ e.preventDefault(); validar($('cod').value); };
   var c = new URLSearchParams(location.search).get('c');

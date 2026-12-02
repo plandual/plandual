@@ -163,7 +163,7 @@ window.RELEV = (function () {
     "IPEMyT 149 \"Alejandro Carbó\"",
     "IPEMyT 173 \"Gdor. Juan B. Bustos\" (Morrison)",
     "IPEMyT 203 \"Dr. Juan B. Dichiara\" (Río Cuarto)",
-    "IPEMyT 246",
+    "IPETyM 246 \"Amadeo Sabattini\"",
     "IPEMyT 297 \"Dr. René Favaloro\" (Córdoba)",
     "IPEMyT 310 \"Puerto Argentino\"",
     "IPEMyT 357 \"José Campellone\" (Córdoba)",

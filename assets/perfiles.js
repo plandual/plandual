@@ -182,3 +182,34 @@ window.PD_PERFIL = function (especialidad) {
   for (var i = 0; i < PD_PERFILES.length; i++) if (PD_PERFILES[i].re.test(e)) return PD_PERFILES[i];
   return null;
 };
+
+/* Especialidades del formulario (Res. Ministerial N.° 565/11) y enlace al plan de estudio (SIPEC) */
+window.PD_SIPEC = 'https://www.igualdadycalidadcba.gov.ar/SIPEC-CBA/publicaciones/EducacionSecundaria/Tecnica/especialidades/';
+window.PD_ESPECIALIDADES = [
+  { nombre: 'Aeronáutica (Técnico Aviónico)', pdf: 'AERONAUTICA.pdf' },
+  { nombre: 'Producción Agropecuaria', pdf: 'AGRO.pdf' },
+  { nombre: 'Industrias de los Alimentos', pdf: 'ALIMENTOS.pdf' },
+  { nombre: 'Automotores', pdf: 'AUTOMOTORES.pdf' },
+  { nombre: 'Industrialización de la Madera y el Mueble', pdf: 'CARPINTERIA.pdf' },
+  { nombre: 'Electricidad', pdf: 'ELECTRICIDAD.pdf' },
+  { nombre: 'Equipos e Instalaciones Electromecánicas', pdf: 'ELECTROMECANICA.pdf' },
+  { nombre: 'Electrónica', pdf: 'ELECTRONICA.pdf' },
+  { nombre: 'Informática Profesional y Personal', pdf: 'INFORMATICA.pdf' },
+  { nombre: 'Programación', pdf: 'INFORMATICA.pdf' },
+  { nombre: 'Mecánica', pdf: 'MECANICA.pdf' },
+  { nombre: 'Mecanización Agropecuaria', pdf: 'MECANICA.pdf' },
+  { nombre: 'Minería', pdf: 'MINERIA.pdf' },
+  { nombre: 'Maestro Mayor de Obras', pdf: 'MMO.pdf' },
+  { nombre: 'Óptica Oftálmica e Instrumental', pdf: 'OPTICA.pdf' },
+  { nombre: 'Industrias de Procesos', pdf: 'PROCESOS.pdf' },
+  { nombre: 'Química', pdf: 'QUIMICA.pdf' }
+];
+window.PD_PLAN_PDF = function (esp) {
+  var e = String(esp || ''), n = e.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  var R = [[/aeronaut|avionic/, 'AERONAUTICA.pdf'], [/mecanizacion/, 'MECANICA.pdf'], [/agropecuari|agro/, 'AGRO.pdf'], [/aliment/, 'ALIMENTOS.pdf'], [/automotor/, 'AUTOMOTORES.pdf'],
+    [/madera|mueble|carpinter/, 'CARPINTERIA.pdf'], [/electromec/, 'ELECTROMECANICA.pdf'], [/electronic/, 'ELECTRONICA.pdf'], [/electric/, 'ELECTRICIDAD.pdf'],
+    [/informatic|programac/, 'INFORMATICA.pdf'], [/mecanic/, 'MECANICA.pdf'], [/miner/, 'MINERIA.pdf'], [/maestro mayor|construcc|mmo/, 'MMO.pdf'], [/optic/, 'OPTICA.pdf'],
+    [/proceso/, 'PROCESOS.pdf'], [/quimic/, 'QUIMICA.pdf']];
+  for (var i = 0; i < R.length; i++) if (R[i][0].test(n)) return PD_SIPEC + R[i][1];
+  return '';
+};

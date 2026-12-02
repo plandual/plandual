@@ -96,6 +96,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           <div><label class="lb" for="departamento">Departamento *</label><select id="departamento" required><option value="">Elegí…</option></select></div>
           <div><label class="lb" for="localidad">Localidad *</label><input id="localidad" required maxlength="80" placeholder="Ej.: San Francisco"></div>
           <div><label class="lb" for="institucion">Institución educativa *</label><input id="institucion" list="lEsc" required maxlength="120" placeholder="Escribí o elegí de la lista"></div>
+          <div><label class="lb" for="cue">CUE de la escuela *</label><input id="cue" required inputmode="numeric" maxlength="12" placeholder="Ej.: 140326800"></div>
         </div>
         <div class="empesc">
           <span class="lb">Empresas con las que tu escuela realiza el Plan Dual</span>
@@ -107,8 +108,10 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       <div class="grid">
         <div><label class="lb" for="estudiante">Apellido y nombre del estudiante *</label><input id="estudiante" required maxlength="120" placeholder="PÉREZ, Juan Martín"></div>
         <div><label class="lb" for="dni">DNI *</label><input id="dni" required inputmode="numeric" maxlength="10" placeholder="Solo números"></div>
-        <div><label class="lb" for="especialidad">Especialidad *</label><input id="especialidad" list="lEspec" required maxlength="100" placeholder="Ej.: Electromecánica"></div>
+        <div><label class="lb" for="especialidad">Especialidad *</label><select id="especialidad" required><option value="">Elegí la especialidad…</option></select><p class="mini">Plan de estudio: Resolución Ministerial N.° 565/11</p><input type="hidden" id="resolucion" value="565/11"></div>
         <div class="full"><span class="lb">Empresa/s donde realizó las prácticas *</span><div class="chipsel pick" id="empPick"></div><input type="hidden" id="empresa"><p class="mini" id="empHint">Primero agregá las empresas de la escuela en el recuadro de arriba.</p></div>
+        <div><label class="lb" for="cuit">CUIT de la empresa *</label><input id="cuit" required maxlength="200" placeholder="Ej.: 30-71604915-5"><p class="mini">Si marcaste varias empresas, poné los CUIT en el mismo orden, separados con punto y coma (;).</p></div>
+        <div><label class="lb" for="horas">Carga horaria total (horas reloj) *</label><input id="horas" required inputmode="numeric" maxlength="6" placeholder="Ej.: 570"><p class="mini"><b>Sumá las horas FAT + las horas reloj anuales de práctica de 7.º año.</b> Escribí solo el número total.</p></div>
         <div><span class="lb">¿Cumple con el 80% de asistencia? *</span><div class="sn"><label><input type="radio" name="asistencia" value="Sí" required> Sí</label><label><input type="radio" name="asistencia" value="No"> No</label></div></div>
         <div><span class="lb">¿Está en condiciones de acreditar el Plan Dual? *</span><div class="sn"><label><input type="radio" name="acredita" value="Sí" required> Sí</label><label><input type="radio" name="acredita" value="No"> No</label></div></div>
       </div>
@@ -135,18 +138,24 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <script src="assets/preguntas.js"></script>
 <script src="assets/acceso.js"></script>
 <script src="assets/empresas.js"></script>
+<script src="assets/perfiles.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
   var DEPTOS = ['Calamuchita','Capital','Colón','Cruz del Eje','General Roca','General San Martín','Ischilín','Juárez Celman','Marcos Juárez','Minas','Pocho','Presidente Roque Sáenz Peña','Punilla','Río Cuarto','Río Primero','Río Seco','Río Segundo','San Alberto','San Javier','San Justo','Santa María','Sobremonte','Tercero Arriba','Totoral','Tulumba','Unión'];
   var ESPEC = ['Electromecánica','Electrónica','Electricidad','Automotores','Mecánica','Maestro Mayor de Obras','Construcciones','Química','Industrias de procesos','Informática','Programación','Producción agropecuaria','Agroalimentos','Tecnología de los alimentos','Aeronáutica','Energías renovables','Equipos e instalaciones electromecánicas','Óptica Oftálmica e Instrumental','Aviónica','Minería','Industrias de los alimentos'];
-  var FIJOS = ['departamento','localidad','institucion'];
+  var FIJOS = ['departamento','localidad','institucion','cue'];
   var filas = [], admin = false, consulta = false, editId = null;
 
   $('departamento').innerHTML += DEPTOS.map(function(d){ return '<option>'+esc(d)+'</option>'; }).join('');
   $('lEsc').innerHTML = (window.RELEV ? RELEV.ESCUELAS_BASE : []).map(function(e){ return '<option value="'+esc(e)+'">'; }).join('');
   $('lEspec').innerHTML = ESPEC.map(function(e){ return '<option value="'+esc(e)+'">'; }).join('');
+  $('especialidad').innerHTML = '<option value="">Elegí la especialidad…</option>' + (window.PD_ESPECIALIDADES || []).map(function(e){ return '<option>'+esc(e.nombre)+'</option>'; }).join('');
+  function ponerEsp(v){ var sel = $('especialidad'); if (v && ![].some.call(sel.options, function(o){ return o.value === v; })) { var o = document.createElement('option'); o.textContent = v; sel.appendChild(o); } sel.value = v || ''; }
+  /* CUIT recordado por empresa */
+  function cuits(){ try { return JSON.parse(localStorage.getItem('pdCuitEmp') || '{}'); } catch(e){ return {}; } }
+  function recordarCuits(emp, cu){ var m = cuits(), e = partir(emp), c = partir(cu); e.forEach(function(x, i){ if (c[i]) m[x.toUpperCase()] = c[i]; }); try { localStorage.setItem('pdCuitEmp', JSON.stringify(m)); } catch(err){} }
   try { var g = JSON.parse(localStorage.getItem('pdCertFijos') || '{}'); FIJOS.forEach(function(k){ if (g[k]) $(k).value = g[k]; }); } catch(e){}
 
   function entrar(s){
@@ -163,7 +172,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   }
   function cargar(){ PDAcceso.llamar({ accion: 'certListar' }).then(resp).catch(function(e){ $('fmsg').className = 'msg err'; $('fmsg').textContent = e.message; }); }
 
-  var COLS = [['institucion','Institución'],['estudiante','Estudiante'],['dni','DNI'],['especialidad','Especialidad'],['empresa','Empresa'],['asistencia','80% asist.'],['acredita','Acredita']];
+  var COLS = [['institucion','Institución'],['estudiante','Estudiante'],['dni','DNI'],['especialidad','Especialidad'],['empresa','Empresa'],['horas','Horas'],['asistencia','80% asist.'],['acredita','Acredita']];
   function pintar(){
     var q = $('buscar').value.trim().toLowerCase();
     var vis = filas.filter(function(f){ return !q || [f.estudiante, f.dni, f.institucion, f.localidad, f.empresa].join(' ').toLowerCase().indexOf(q) > -1; });
@@ -207,7 +216,9 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     $('empHint').hidden = lista.length > 0;
     sincronizar();
   }
-  function sincronizar(){ $('empresa').value = [].map.call(document.querySelectorAll('#empPick input:checked'), function(i){ return i.value; }).join(SEP); }
+  function sincronizar(){ $('empresa').value = [].map.call(document.querySelectorAll('#empPick input:checked'), function(i){ return i.value; }).join(SEP);
+    var m = cuits(), l = partir($('empresa').value).map(function(e){ return m[e.toUpperCase()] || ''; });
+    if (l.length && l.every(Boolean)) $('cuit').value = l.join(SEP); }
   $('empPick').onchange = sincronizar;
   $('empAdd').onclick = function(){
     var v = $('empNueva').value.trim(); if (!v) return;
@@ -229,7 +240,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     if (b.dataset.ed) {
       var f = filas.filter(function(x){ return x.id === b.dataset.ed; })[0]; if (!f) return;
       editId = f.id;
-      ['departamento','localidad','institucion','estudiante','dni','especialidad','empresa'].forEach(function(k){ $(k).value = f[k] || ''; });
+      ['departamento','localidad','institucion','cue','estudiante','dni','empresa','cuit','horas'].forEach(function(k){ $(k).value = f[k] || ''; }); ponerEsp(f.especialidad);
       ['asistencia','acredita'].forEach(function(k){ var r = document.querySelector('input[name="'+k+'"][value="'+f[k]+'"]'); if (r) r.checked = true; });
       pintarEmpresas(partir(f.empresa));
       $('fTit').textContent = 'Editar estudiante'; $('guardar').textContent = 'Guardar cambios'; $('cancelar').hidden = false;
@@ -243,7 +254,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   };
 
   function limpiarEstudiante(){
-    editId = null; ['estudiante','dni','empresa'].forEach(function(k){ $(k).value = ''; });
+    editId = null; ['estudiante','dni','empresa','cuit'].forEach(function(k){ $(k).value = ''; });
     pintarEmpresas([]);
     document.querySelectorAll('.sn input').forEach(function(r){ r.checked = false; });
     $('fTit').textContent = 'Agregar estudiante'; $('guardar').textContent = 'Guardar estudiante'; $('cancelar').hidden = true;
@@ -255,7 +266,10 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   $('f').onsubmit = function(e){
     e.preventDefault();
     var d = { id: editId || '' };
-    ['departamento','localidad','institucion','estudiante','dni','especialidad','empresa'].forEach(function(k){ d[k] = $(k).value.trim(); });
+    ['departamento','localidad','institucion','cue','estudiante','dni','especialidad','empresa','cuit','horas','resolucion'].forEach(function(k){ d[k] = $(k).value.trim(); });
+    if (!/^\d{6,12}$/.test(d.cue.replace(/\D/g,''))) return alertar('Revisá el CUE de la escuela (solo números).', true);
+    if (!/^\d+([.,]\d+)?$/.test(d.horas)) return alertar('Escribí la carga horaria total en horas reloj (solo el número).', true);
+    recordarCuits(d.empresa, d.cuit);
     ['asistencia','acredita'].forEach(function(k){ var r = document.querySelector('input[name="'+k+'"]:checked'); d[k] = r ? r.value : ''; });
     if (d.dni.length < 7) return alertar('El DNI debe tener 7 u 8 números.', true);
     if (!d.empresa) return alertar('Marcá la empresa (o las empresas) donde el estudiante hizo sus prácticas.', true);
@@ -269,8 +283,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   };
 
   $('csv').onclick = function(){
-    var cab = ['Departamento','Localidad','Institución educativa','Apellido y nombre del estudiante','DNI','Especialidad','Empresa Plan Dual','Cumple con el 80% de asistencia','¿En condiciones de acreditar el Plan Dual?','Cargado por','Fecha de carga'];
-    var keys = ['departamento','localidad','institucion','estudiante','dni','especialidad','empresa','asistencia','acredita','por','fecha'];
+    var cab = ['Departamento','Localidad','Institución educativa','Apellido y nombre del estudiante','DNI','Especialidad','Empresa Plan Dual','Cumple con el 80% de asistencia','¿En condiciones de acreditar el Plan Dual?','Cargado por','Fecha de carga','CUE','CUIT empresa/s','Carga horaria total (hs reloj)','Resolución plan de estudio'];
+    var keys = ['departamento','localidad','institucion','estudiante','dni','especialidad','empresa','asistencia','acredita','por','fecha','cue','cuit','horas','resolucion'];
     var txt = '﻿' + [cab].concat(filas.map(function(f){ return keys.map(function(k){ return f[k]; }); }))
       .map(function(r){ return r.map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
