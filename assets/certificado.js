@@ -99,7 +99,7 @@
       ', CUE N.° ' + (d.cue ? esc(d.cue) : PUNTOS) + '; por haber cumplimentado y aprobado el trayecto de Formación Dual en articulación con ' + empTxt +
       ' con una carga horaria total de ' + horasTxt(d) + ' horas reloj, ciclo lectivo 2026, en el marco del régimen de Formación Dual vigente en la Provincia de Córdoba (Resoluciones Ministeriales N.° 28/2026, 209/2026 y normas complementarias).';
     var largo = txt.replace(/<[^>]+>/g, '').length, fs = largo <= 560 ? 17.2 : largo <= 640 ? 16 : 14.8;
-    return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert2_frente.jpg?v=1" alt="">' +
+    return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert2_frente.jpg?v=2" alt="">' +
       '<div class="nom" style="font-size:' + tamNombre(nombre) + 'px">' + esc(nombre) + '</div>' +
       '<div class="txt" style="font-size:' + fs + 'px;line-height:' + (fs * 1.4).toFixed(1) + 'px"><p>' + txt + '</p></div>' +
       '<div class="emp' + (multi ? ' multi n' + Math.min(ed.length, 4) : '') + '">' + logos.slice(0, 4).join('') + '</div>' +
