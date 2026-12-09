@@ -85,6 +85,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--navy);bo
 footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 @media(max-width:700px){.why,.grid2{grid-template-columns:1fr}.esc label span{display:none}.nm td{display:block;border:0;padding:4px 0}.nm tr{display:block;border-top:1px solid var(--line);padding:8px 0}.nm .opts{justify-content:flex-start}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.falta{outline:3px solid #C8102E !important;outline-offset:3px;border-radius:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);max-width:min(560px,calc(100% - 32px));background:#C8102E;color:#fff;font-weight:700;padding:14px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:9999;transition:transform .25s;cursor:pointer;line-height:1.4}
+#toast.on{transform:translate(-50%,0)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1B2E5E">
@@ -146,7 +149,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 
     <section class="card" style="margin-top:20px;display:grid;gap:14px">
       <label class="legal"><input type="checkbox" id="acepto"> <span>Acepto que mis respuestas se usen, de forma agregada y sin datos personales, para la evaluación del Plan Dual y la elaboración de su normativa por parte del Ministerio de Educación de la Provincia de Córdoba.</span></label>
-      <input type="text" name="web" id="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-5000px" aria-hidden="true">
+      <input type="text" name="pd_hp_x7" id="web" tabindex="-1" autocomplete="new-password" style="position:absolute;left:-5000px;width:1px;height:1px;opacity:0" aria-hidden="true">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <button class="btn" id="enviar" type="submit">Enviar mis respuestas</button>
         <button class="btn ln" type="button" id="cambiarRol">Cambiar de rol</button>
@@ -269,9 +272,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
   }
   function progreso(){
     if (!rol) return;
-    var total = 0, r = respuestas();
+    var total = 0, r = respuestas(), hechos = Object.keys(r).length;
     R.P[rol].forEach(function(q){ total += q.tipo === 'norma' ? R.TEMAS_NORMA.length : 1; });
-    var p = Math.round(100 * Object.keys(r).length / total);
+    ['escuela','localidad'].concat(rol === 'empresa' ? ['empresa'] : []).forEach(function(c){ total++; if ($(c).value.trim()) hechos++; });
+    var p = Math.round(100 * hechos / total);
     $('progTxt').textContent = p + '%'; $('progBar').style.width = p + '%';
   }
   $('form').addEventListener('change', progreso);
@@ -280,26 +284,42 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
   $('cambiarRol').onclick = function(){ $('paso1').scrollIntoView({ behavior:'smooth' }); };
   $('otra').onclick = function(){ $('form').reset(); $('gracias').hidden = true; rol = null; document.querySelectorAll('.rol').forEach(function(b){ b.classList.remove('on'); }); $('paso1').scrollIntoView({ behavior:'smooth' }); };
 
+  /* Avisos visibles: el mensaje aparece junto al botón y también flotando en pantalla, y se marca el campo */
+  var toast = document.createElement('div'); toast.id = 'toast'; toast.setAttribute('role','alert'); document.body.appendChild(toast);
+  var tTimer = null;
+  function limpiarMarcas(){ document.querySelectorAll('.falta').forEach(function(x){ x.classList.remove('falta'); }); }
+  function aviso(txt, el){
+    var m = $('msg'); m.textContent = txt; m.className = 'msg err';
+    toast.textContent = '⚠ ' + txt; toast.className = 'on';
+    clearTimeout(tTimer); tTimer = setTimeout(function(){ toast.className = ''; }, 7000);
+    if (el) { el.classList.add('falta'); el.scrollIntoView({ behavior:'smooth', block:'center' }); if (el.focus && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) setTimeout(function(){ el.focus({ preventScroll:true }); }, 350); }
+  }
+  toast.onclick = function(){ toast.className = ''; };
+
   /* Envío */
   $('form').addEventListener('submit', function(e){
-    e.preventDefault(); var m = $('msg'); m.className = 'msg';
+    e.preventDefault(); var m = $('msg'); m.className = 'msg'; m.textContent = ''; limpiarMarcas();
+    try {
+    if (!rol) { aviso('Elegí tu rol en el paso 1.', $('paso1')); return; }
     var ctx = ['escuela','localidad'].concat(rol === 'empresa' ? ['empresa'] : []);
-    for (var i = 0; i < ctx.length; i++) if (!$(ctx[i]).value.trim()) { $(ctx[i]).focus(); m.textContent = 'Completá los datos de contexto marcados con *.'; m.className = 'msg err'; return; }
+    for (var i = 0; i < ctx.length; i++) if (!$(ctx[i]).value.trim()) { aviso('Completá «' + $(ctx[i]).closest('div').querySelector('label').textContent.replace(' *','') + '» (sección 2. Contexto).', $(ctx[i])); return; }
     var r = respuestas();
     var falta = R.P[rol].filter(function(q){ return q.req && !r[q.id]; })[0];
-    if (falta) { var el = document.querySelector('.q[data-id="'+falta.id+'"]'); el.scrollIntoView({ behavior:'smooth', block:'center' }); m.textContent = 'Falta responder: "' + falta.txt + '"'; m.className = 'msg err'; return; }
-    if ($('email').value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value)) { $('email').focus(); m.textContent = 'Revisá el email.'; m.className = 'msg err'; return; }
-    if (!$('acepto').checked) { m.textContent = 'Necesitamos tu conformidad para usar las respuestas.'; m.className = 'msg err'; return; }
-    if ($('web').value) return;
+    if (falta) { aviso('Falta responder: "' + falta.txt + '"', document.querySelector('.q[data-id="'+falta.id+'"]')); return; }
+    $('email').value = $('email').value.trim();
+    if ($('email').value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value)) { aviso('Revisá el email (o dejalo vacío: es opcional).', $('email')); return; }
+    if (!$('acepto').checked) { aviso('Marcá la casilla de conformidad para poder enviar.', $('acepto').closest('label')); return; }
+    } catch (ex) { aviso('No se pudo revisar el formulario: ' + ex.message + '. Recargá la página e intentá de nuevo.'); return; }
     var datos = { rol: rol, escuela: $('escuela').value.trim(), localidad: $('localidad').value.trim(), especialidad: $('especialidad').value.trim(),
       empresa: $('empresa').value.trim(), nombre: $('nombre').value.trim(), email: $('email').value.trim(), respuestas: r };
     var b = $('enviar'); b.disabled = true; b.textContent = 'Enviando…';
     var body = new URLSearchParams({ fuente:'web-plandual', accion:'relevamiento', datos: JSON.stringify(datos), web: $('web').value });
-    fetch(PD.SCRIPT_URL, { method:'POST', body: body }).then(function(x){ return x.json(); }).then(function(j){
+    fetch(PD.SCRIPT_URL, { method:'POST', body: body }).then(function(x){ return x.text(); }).then(function(t){
+      var j; try { j = JSON.parse(t); } catch (ex) { throw new Error('El servidor no respondió como se esperaba. Intentá de nuevo en un minuto.'); }
       if (!j.ok) throw new Error(j.error || 'No se pudo guardar');
       $('form').hidden = true; $('gracias').hidden = false; $('form').reset(); $('gracias').scrollIntoView({ behavior:'smooth', block:'center' });
     }).catch(function(err){
-      m.textContent = (err.message === 'Failed to fetch' ? 'No se pudo conectar. Revisá tu conexión e intentá de nuevo.' : err.message); m.className = 'msg err';
+      aviso(/fetch|network|load failed/i.test(err.message) ? 'No se pudo conectar. Revisá tu conexión e intentá de nuevo.' : err.message);
     }).then(function(){ b.disabled = false; b.textContent = 'Enviar mis respuestas'; });
   });
 })();
