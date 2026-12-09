@@ -15,7 +15,19 @@ window.PD_EMPRESAS = [
   { nombre: 'Rubén Costantini S.A.', logo: 'assets/empresas/costantini.png', autorizacion: '1866M5SBc3PfmLYTVWQnFAyDq7bfJYuhs', claves: ['COSTANTINI', 'CONSTANTINI'] },
   { nombre: 'CAPYC Coop. Agropecuaria', logo: 'assets/empresas/capyc.png', autorizacion: '1wNQCRkgTstEv73F7WRmPhWC1DoyaH2yv', claves: ['CAPYC', 'AGROPECUARIA PRODUCTORES Y CONSUMIDORES'] },
   { nombre: 'Prodismo', logo: 'assets/empresas/prodismo.png', autorizacion: '1oMm8Q-mHjh4LbPN3ULtuuULPK1nii23O', claves: ['PRODISMO'] },
-  { nombre: 'Macías Cereales S.A.', logo: 'assets/empresas/macias.png', autorizacion: '1qtIt_C6RsrAtMIL9k7dV94-khn8Yncu4', claves: ['MACIAS'] }
+  { nombre: 'Macías Cereales S.A.', logo: 'assets/empresas/macias.png', autorizacion: '1qtIt_C6RsrAtMIL9k7dV94-khn8Yncu4', claves: ['MACIAS'] },
+  { nombre: 'Akron S.A.', logo: 'assets/empresas/akron.png', autorizacion: '1ddHjO0fjhKqQm_qdZa_DMFwkpCHI8jqD', claves: ['AKRON'] },
+  { nombre: 'Grupo Edisur', logo: 'assets/empresas/edisur.png', autorizacion: '1-Uycd6AEnpUAKmUhlwFMuPO6EUWku6Gq', claves: ['EDISUR', 'STEELPLEX'] },
+  { nombre: 'Cámara de Ópticas de la Provincia de Córdoba', logo: 'assets/empresas/camaraopticas.png', autorizacion: '1ePtE6wiFu8crqH8hIhPNFWXLtgQXuJnT', claves: ['CAMARA DE OPTICAS', 'COPC'] },
+  { nombre: 'Aguas Cordobesas', logo: 'assets/empresas/aguascordobesas.png', autorizacion: '1rJcAwisXiR_AOXRpYnzSVljvTcqwD6Rt', claves: ['AGUAS CORDOBESAS'] },
+  { nombre: 'Carlos Mainero y Cía. S.A.I.C.F.I.', logo: 'assets/empresas/mainero.png', autorizacion: '1LEsTZn9wmlL1pua5680_WgmTeYUdJV9v', claves: ['MAINERO'] },
+  { nombre: 'Veterinaria James Craik', logo: 'assets/empresas/vetjamescraik.png', autorizacion: '1QpQrk29LnDXQk-ix0BzA2Um9OaDm2z8I', claves: ['VETERINARIA JAMES CRAIK', 'VETERINARIA'] },
+  { nombre: 'Coop. Agrícola Tambera El Craikense', logo: 'assets/empresas/craikense.png', autorizacion: '1Fise5VL9Yyjytwnts8inYA_xSnyhiNma', claves: ['CRAIKENSE', 'TAMBERA'] },
+  { nombre: 'Grupo Tío Pujio (GTP)', logo: 'assets/empresas/tiopujio.png', autorizacion: '1DNmElzaUcs2FvPXcvU9ypj2N-AL77PhC', claves: ['TIO PUJIO', 'GTP'] },
+  { nombre: 'Olega S.A.', logo: 'assets/empresas/olega.png', autorizacion: '1kuspBIxDQCiOnRi6tqMbktBJyQmou1n8', claves: ['OLEGA'] },
+  { nombre: 'UTN Facultad Regional San Francisco', logo: 'assets/empresas/utnsanfrancisco.png', autorizacion: '1RllunifvJ4qjSnlPom-16SXw-7EZDrey', claves: ['UTN', 'UNIVERSIDAD TECNOLOGICA'] },
+  { nombre: 'Municipalidad de San Marcos Sierras', logo: 'assets/empresas/sanmarcos.png', autorizacion: '142P-Yx5dzX92ck6GGkG-0OhL1mz6aNhX', claves: ['SAN MARCOS SIERRAS', 'SAN MARCOS'] },
+  { nombre: 'Comuna Las Cañadas', logo: 'assets/empresas/lascanadas.png', autorizacion: '1nVpMGiwXqPB3pkrFLWDL2B1xg2YaNrQ4', claves: ['LAS CANADAS'] }
 ];
 // Carpeta de Drive con todas las autorizaciones firmadas (acceso restringido al equipo técnico)
 window.PD_AUTORIZACIONES_CARPETA = 'https://drive.google.com/drive/folders/1PcljZxawnltU7GsDSMWpdG590UmZ-iIx';
