@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saberes complementarios · Formación Dual · DGETyFP</title>
+<meta name="description" content="Saberes complementarios adquiridos en la Formación Dual, según el proyecto institucional de cada escuela y empresa.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1B2E5E">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="icon" href="assets/logo-plan-dual.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/pagina-cert.css">
+<style>main{max-width:900px}
+.proy{font-family:Lora,Georgia,serif;font-size:20px;color:#1B2E5E;margin:6px 0 0;text-wrap:balance}
+.fte{font-size:13px;color:#5A6685;margin:4px 0 0}
+.blq{margin-top:16px;border:1px solid #E3E8F2;border-radius:12px;padding:16px 18px;background:#FBFCFE}
+.blq h4{font-family:Lora,Georgia,serif;font-size:16px;margin:0;color:#1B2E5E;display:flex;flex-direction:column;gap:2px}
+.blq h4 small{font-family:Lato,sans-serif;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#C55A11;font-weight:900}
+.blq ul{margin:10px 0 0;padding-left:20px;line-height:1.6;color:#2a3760}
+.blq li{margin:4px 0}
+.pend{border-style:dashed;color:#5A6685}
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<header><div class="w">
+  <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-plan-dual.svg" width="44" height="44" alt="" style="border-radius:50%;background:#fff"><div><small>PLAN DUAL · DGETyFP · MINISTERIO DE EDUCACIÓN DE CÓRDOBA</small><b>Saberes complementarios</b></div></div>
+  <div class="who"><a href="certificado.html">Descargar mi certificado</a><a href="./">← Sitio Plan Dual</a></div>
+</div></header>
+
+<main>
+  <section class="card" id="boxCod">
+    <h2>Saberes complementarios de la Formación Dual</h2>
+    <p class="hint">Escaneá el primer código QR del dorso del certificado o escribí el código del certificado (ej.: PD26-ABCDE-12345).</p>
+    <form id="f" class="acts" style="margin:0">
+      <input id="cod" required maxlength="20" placeholder="PD26-XXXXX-XXXXX" style="flex:1;min-width:200px;text-transform:uppercase;font-family:ui-monospace,Consolas,monospace;letter-spacing:1px">
+      <button class="btn">Consultar</button>
+    </form>
+    <p class="msg" id="msg" role="status" style="margin:10px 0 0"></p>
+  </section>
+
+  <section class="card" id="boxRes" hidden>
+    <div id="detalle"></div>
+  </section>
+
+  <section class="card" id="boxSab" hidden>
+    <h2>Saberes complementarios adquiridos</h2>
+    <p class="hint" style="margin-bottom:6px">Además de las capacidades del perfil profesional de su especialidad, el/la estudiante adquirió en entorno real de trabajo los siguientes saberes complementarios, según lo expresado en el proyecto institucional de Formación Dual acordado entre la escuela y la empresa u organización formadora.</p>
+    <p class="proy" id="proy"></p>
+    <p class="fte" id="fte"></p>
+    <div id="bloques"></div>
+    <p class="hint" style="margin:22px 0 0;font-size:12.5px">Formación Dual · Ciclo lectivo 2026 · Resoluciones Ministeriales N.° 28/2026 y 209/2026. <a id="lnkVal" href="validar.html" style="color:#C55A11">Ver validación del certificado y alcance del perfil profesional →</a></p>
+  </section>
+</main>
+
+<script src="assets/config.js"></script>
+<script src="assets/acceso.js"></script>
+<script src="assets/saberes.js?v=1"></script>
+<script>window.PDInst = function (t) { return String(t || '').replace(/^(IPEMyT|IPETyM|IPEM|IPET|IPEA|IPEAyT)\s*(N\.?\s*[°º]?\s*)?(\d+)/i, function (m, a, b, n) { return a + ' N.° ' + n; }).replace(/"([^"]+)"/g, '“$1”'); };</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+  var tit = function(s){ return String(s||'').toLowerCase().replace(/(^|[\s\-'.])([a-záéíóúñü])/g, function(m,a,b){ return a + b.toUpperCase(); }).replace(/\b(De|Del|La|Las|Los|Y|E)\b/g, function(w){ return w.toLowerCase(); }); };
+  function lista(items){ return '<ul>' + items.map(function(i){ return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>'; }
+
+  function consultar(c){
+    c = String(c||'').trim().toUpperCase();
+    $('cod').value = c; $('msg').className = 'msg'; $('msg').textContent = 'Consultando…';
+    $('boxRes').hidden = true; $('boxSab').hidden = true;
+    PDAcceso.post({ accion: 'certValidar', codigo: c }).then(function(j){
+      if (!j.ok) throw new Error(j.error || 'No se pudo consultar.');
+      if (!j.valido) throw new Error('No existe un certificado de la Formación Dual con el código ' + c + '. Revisá que esté bien escrito.');
+      $('msg').textContent = '';
+      var d = j.cert;
+      $('detalle').innerHTML = '<dl class="datos" style="margin-top:0">' +
+        '<dt>Estudiante</dt><dd>' + esc(tit(d.estudiante)) + '</dd>' +
+        '<dt>Institución</dt><dd>' + esc(PDInst(d.institucion)) + '</dd>' +
+        '<dt>Especialidad</dt><dd>' + esc(d.especialidad) + '</dd>' +
+        '<dt>Empresa formadora</dt><dd>' + esc(d.empresa) + '</dd>' +
+        (d.horas ? '<dt>Carga horaria</dt><dd>' + esc(d.horas) + ' horas reloj — Ciclo lectivo 2026</dd>' : '') + '</dl>';
+      $('boxRes').hidden = false;
+      $('lnkVal').href = 'validar.html?c=' + encodeURIComponent(c);
+      var s = window.PD_SABER && PD_SABER(d), h = '';
+      if (!s || s.proyecto.pendiente || (!s.comunes.length && !s.empresas.length)) {
+        $('proy').textContent = s ? s.proyecto.titulo : ''; $('fte').textContent = s ? s.proyecto.fuente : '';
+        h = '<div class="blq pend"><p style="margin:0">El detalle de saberes complementarios de este proyecto institucional se encuentra en proceso de carga por la Dirección General. Mientras tanto, podés consultar el alcance del perfil profesional en la página de validación.</p></div>';
+      } else {
+        $('proy').textContent = s.proyecto.titulo; $('fte').textContent = 'Fuente: ' + s.proyecto.fuente;
+        s.empresas.forEach(function(e){ h += '<div class="blq"><h4><small>Empresa formadora</small>' + esc(e.nombre) + '</h4>' + lista(e.items) + '</div>'; });
+        if (s.comunes.length) h += '<div class="blq"><h4>' + (s.empresas.length ? 'Saberes comunes del proyecto' : 'Saberes del proyecto') + '</h4>' + lista(s.comunes) + '</div>';
+      }
+      $('bloques').innerHTML = h; $('boxSab').hidden = false;
+    }).catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message; });
+  }
+  $('f').onsubmit = function(e){ e.preventDefault(); consultar($('cod').value); };
+  var c = new URLSearchParams(location.search).get('c');
+  if (c) consultar(c);
+})();
+</script>
+</body>
+</html>

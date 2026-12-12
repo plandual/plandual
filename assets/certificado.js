@@ -25,6 +25,7 @@
   }
   function dniFmt(d) { d = String(d || ''); return /^\d{7,9}$/.test(d) ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : d; }
   function urlValidar(codigo) { return BASE + 'validar.html?c=' + encodeURIComponent(codigo); }
+  function urlSaberes(codigo) { return BASE + 'saberes.html?c=' + encodeURIComponent(codigo); }
   function qrImg(texto, px, cls, alt) {
     var q = qrcode(0, 'M'); q.addData(texto); q.make();
     var n = q.getModuleCount(), cell = Math.max(2, Math.floor(px / (n + 4)));
@@ -120,7 +121,7 @@
     var fs = 13.05;
     return '<div class="cert"><img class="fondo" src="' + BASE + 'assets/cert2_dorso.jpg?v=1" alt="">' +
       '<ul class="bul" style="font-size:' + fs + 'px;line-height:18.05px">' + lis.map(function (l) { return '<li class="' + l[0] + '">' + l[1] + '</li>'; }).join('') + '</ul>' +
-      qrImg(planPdf(d), 160, 'cq1', 'Código QR del plan de estudio') + '<div class="qcap qc1">Plan de estudio (Res. N.° ' + esc(d.resolucion || '565/11') + ')</div>' +
+      qrImg(urlSaberes(d.codigo), 160, 'cq1', 'Código QR de saberes complementarios') + '<div class="qcap qc1">Saberes complementarios (Formación Dual)</div>' +
       qrImg(urlValidar(d.codigo), 160, 'cq2', 'Código QR de validación') + '<div class="qcap qc2">Validación y alcance del perfil</div>' +
       '</div>';
   }
@@ -178,5 +179,5 @@
   window.addEventListener('resize', ajustar);
 
   estilos();
-  window.PDCert = { inst: inst, natural: natural, planPdf: planPdf, vista: vista, ajustar: ajustar, paraImprimir: paraImprimir, perfil: perfil, frente: frente, dorso: dorso, pdf: pdf, urlValidar: urlValidar, titulo: titulo, dniFmt: dniFmt, RESOLUCION: RESOLUCION };
+  window.PDCert = { inst: inst, natural: natural, planPdf: planPdf, vista: vista, ajustar: ajustar, paraImprimir: paraImprimir, perfil: perfil, frente: frente, dorso: dorso, pdf: pdf, urlValidar: urlValidar, urlSaberes: urlSaberes, titulo: titulo, dniFmt: dniFmt, RESOLUCION: RESOLUCION };
 })();
