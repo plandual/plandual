@@ -43,6 +43,7 @@ tr.sel td{background:#FFF7EE}
     <div class="acts" style="margin:0 0 14px">
       <button class="btn" id="bImp">🖨 Imprimir seleccionados</button>
       <button class="btn ln" id="bPdf">⬇ PDF de seleccionados</button>
+      <button class="btn ln" id="bImprenta" title="Todas las hojas en 32,5 × 23,7 cm. En la ventana de impresión elegí «Guardar como PDF».">🏭 PDF imprenta 32,5 × 23,7 cm</button>
       <label style="display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px"><input type="checkbox" class="chk" id="conDorso" checked> Incluir dorso (doble faz)</label>
       <span class="msg" id="pmsg" role="status"></span>
     </div>
@@ -213,6 +214,22 @@ tr.sel td{background:#FFF7EE}
     var l = elegidos(); if (!l.length) return;
     $('pmsg').className = 'msg'; $('pmsg').textContent = 'Preparando ' + l.length + ' certificados…';
     PDCert.paraImprimir(l, $('conDorso').checked).then(function(){ $('pmsg').textContent = ''; window.print(); });
+  };
+  $('bImprenta').onclick = function(){
+    var l = elegidos(); if (!l.length) return;
+    $('pmsg').className = 'msg'; $('pmsg').textContent = 'Preparando ' + l.length + ' certificados en formato imprenta…';
+    PDCert.paraImprimir(l, $('conDorso').checked).then(function(){
+      var imp = document.getElementById('imp');
+      [].slice.call(imp.querySelectorAll(':scope > .cert')).forEach(function(c){ var w = document.createElement('div'); w.className = 'pgI'; imp.insertBefore(w, c); w.appendChild(c); });
+      var k = (32.5 / 2.54 * 96) / 1123, top = ((23.7 / 2.54 * 96) - 794 * k) / 2;
+      var st = document.createElement('style'); st.id = 'stImprenta';
+      st.textContent = '@media print{@page{size:32.5cm 23.7cm;margin:0}#imp .pgI{width:32.5cm;height:23.7cm;position:relative;overflow:hidden;break-after:page;page-break-after:always}#imp .pgI:last-child{break-after:auto;page-break-after:auto}#imp .pgI .cert{position:absolute;left:0;top:' + top.toFixed(2) + 'px;transform:scale(' + k.toFixed(5) + ')!important;transform-origin:0 0;break-after:auto;page-break-after:auto}}';
+      document.head.appendChild(st);
+      $('pmsg').textContent = 'En la ventana de impresión elegí «Guardar como PDF» (tamaño 32,5 × 23,7 cm, márgenes: ninguno).';
+      var fin = function(){ var x = document.getElementById('stImprenta'); if (x) x.remove(); window.removeEventListener('afterprint', fin); };
+      window.addEventListener('afterprint', fin);
+      window.print();
+    });
   };
   $('bPdf').onclick = function(){
     var l = elegidos(); if (!l.length) return;
