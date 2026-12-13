@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitación · Jornada de Formación Dual 2026 · DGETyFP</title>
+<meta name="description" content="Jornada de Formación Dual 2026 con proyección 2027 · 17 de diciembre, de 9:30 a 15:30 h · Auditorio ISEP, Agustín Garzón 1221, Córdoba.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jornada de Formación Dual 2026 con proyección 2027">
+<meta property="og:description" content="17 de diciembre · 9:30 a 15:30 h · Auditorio ISEP, Agustín Garzón 1221, Córdoba.">
+<meta property="og:image" content="https://plandual.github.io/plandual/assets/invitacion_og.jpg">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta property="og:url" content="https://plandual.github.io/plandual/invitacion.html">
+<meta name="theme-color" content="#1B2E5E">
+<link rel="icon" href="assets/logo-plan-dual.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/pagina-cert.css">
+<style>
+main{max-width:1000px}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.inv img{width:100%;border-radius:12px;display:block}
+.txt p{margin:0 0 12px;line-height:1.6;color:#2a3760}
+.dat{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;font-weight:700}
+.wa{background:#1FA855}
+.acts .btn{flex:1 1 200px;justify-content:center}
+@media (max-width:720px){.inv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<header><div class="w">
+  <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-plan-dual.svg" width="44" height="44" alt="" style="border-radius:50%;background:#fff"><div><small>PLAN DUAL · DGETyFP · MINISTERIO DE EDUCACIÓN DE CÓRDOBA</small><b>Invitación</b></div></div>
+  <div class="who"><a href="./">← Sitio Plan Dual</a></div>
+</div></header>
+<main>
+<section class="card inv">
+  <img src="assets/invitacion_jornada_dual.jpg" alt="Invitación a la Jornada de Formación Dual 2026 con proyección 2027, 17 de diciembre de 9:30 a 15:30 h en el Auditorio ISEP">
+  <div class="txt">
+    <h2>Jornada de Formación Dual 2026 con proyección 2027</h2>
+    <p style="margin-top:12px">La Dirección General de Educación Técnica y Formación Profesional invita a participar de la Jornada de Formación Dual 2026 con proyección 2027, un encuentro para compartir el camino recorrido, poner en común las experiencias y los logros alcanzados, y proyectar los desafíos y las oportunidades para el próximo año.</p>
+    <p>A lo largo del encuentro seguiremos consolidando esta propuesta que vincula la Educación Técnica con el mundo del trabajo y fortalece la formación de nuestros estudiantes.</p>
+    <ul class="dat">
+      <li>📅 17 de diciembre</li>
+      <li>⏰ De 9:30 a 15:30 h</li>
+      <li>📍 Auditorio ISEP · Agustín Garzón 1221, Córdoba Capital</li>
+    </ul>
+    <div class="acts">
+      <button class="btn wa" id="comp">Compartir por WhatsApp</button>
+      <a class="btn ln" id="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Instituto+Superior+de+Estudios+Pedag%C3%B3gicos+ISEP%2C+Agust%C3%ADn+Garz%C3%B3n+1221%2C+C%C3%B3rdoba">🗺️ Cómo llegar</a>
+      <a class="btn ln" href="assets/invitacion_jornada_dual.jpg" download="Invitacion_Jornada_Formacion_Dual_2026.jpg">Descargar imagen</a>
+      <button class="btn ln" id="cop">Copiar texto</button>
+    </div>
+    <p class="msg ok" id="msg" style="margin-top:10px"></p>
+  </div>
+</section>
+</main>
+<script>
+const URL_INV = 'https://plandual.github.io/plandual/invitacion.html';
+const MAPA = document.getElementById('map').href;
+const TEXTO = `La Dirección General de Educación Técnica y Formación Profesional invita a participar de la *Jornada de Formación Dual 2026 con proyección 2027*, un encuentro para compartir el camino recorrido, poner en común las experiencias y los logros alcanzados, y proyectar los desafíos y las oportunidades para el próximo año.
+
+A lo largo del encuentro seguiremos consolidando esta propuesta que vincula la Educación Técnica con el mundo del trabajo y fortalece la formación de nuestros estudiantes.
+
+📅 Fecha: 17 de diciembre
+⏰ Horario: de 9:30 a 15:30 h
+📍 Lugar: Auditorio ISEP – Agustín Garzón 1221, Córdoba Capital.
+
+🗺️ Cómo llegar: ${MAPA}
+
+Invitación: ${URL_INV}`;
+const msg = t => { document.getElementById('msg').textContent = t; };
+document.getElementById('comp').onclick = async () => {
+  // En el celular, comparte la imagen + el texto (se elige el grupo de WhatsApp).
+  try {
+    const blob = await (await fetch('assets/invitacion_jornada_dual.jpg')).blob();
+    const file = new File([blob], 'Invitacion_Jornada_Formacion_Dual_2026.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text: TEXTO });
+      return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(TEXTO), '_blank');
+};
+document.getElementById('cop').onclick = async () => {
+  try { await navigator.clipboard.writeText(TEXTO); msg('Texto copiado. Pegalo en el grupo.'); }
+  catch (e) { msg('No se pudo copiar automáticamente.'); }
+};
+</script>
+</body>
+</html>
