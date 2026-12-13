@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acreditación · Jornada de Formación Dual 2026 · DGETyFP</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Acreditación a la Jornada de Formación Dual 2026 con proyección 2027 · ISEP, 17 de diciembre.">
+<meta name="theme-color" content="#1B2E5E">
+<link rel="icon" href="assets/logo-plan-dual.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/pagina-cert.css">
+<style>
+main{max-width:620px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.roles label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;font-weight:700;font-size:14.5px;background:#fff}
+.roles input{width:auto;margin:0}
+.roles label:has(input:checked){border-color:var(--navy);background:#EEF2FA}
+.f{display:grid;gap:14px}
+.priv{font-size:12.5px;color:var(--muted);margin:0}
+.rz{text-align:center}
+.rz .tag{display:inline-block;font-size:11.5px;letter-spacing:1.5px;font-weight:900;color:var(--green);text-transform:uppercase}
+.rz h2{font-size:28px;margin:6px 0 4px}
+.rz .co{font-weight:700;color:var(--orange)}
+.rz .dn{color:#2a3760;margin:10px auto 0;max-width:460px}
+.mapa{margin:16px auto 0;max-width:420px}
+.mapa svg{width:100%;height:auto;display:block}
+.cuando{background:#E3F1E1;border-radius:12px;padding:12px 14px;margin-top:16px;font-size:14px;color:#244d23;text-align:left}
+@media (max-width:420px){.roles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<header><div class="w">
+  <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-plan-dual.svg" width="44" height="44" alt="" style="border-radius:50%;background:#fff"><div><small>JORNADA DE FORMACIÓN DUAL · 17 DE DICIEMBRE · ISEP</small><b>Acreditación</b></div></div>
+</div></header>
+<main>
+<section class="card" id="form">
+  <h2>¡Bienvenida, bienvenido!</h2>
+  <p class="hint">Completá tus datos y elegí con qué rol venís. Te mostramos el espacio de trabajo que te toca después del auditorio.</p>
+  <form class="f" id="fa" novalidate>
+    <div><label class="lb" for="nombre">Nombre y apellido</label><input id="nombre" autocomplete="name" required></div>
+    <div><label class="lb" for="dni">DNI (solo números)</label><input id="dni" inputmode="numeric" pattern="[0-9]*" maxlength="9" required></div>
+    <div><label class="lb" for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+    <div><span class="lb">¿Con qué rol venís?</span>
+      <div class="roles" id="roles">
+        <label><input type="radio" name="rol" value="director">Director/a</label>
+        <label><input type="radio" name="rol" value="inspector">Inspector/a · Supervisor/a</label>
+        <label><input type="radio" name="rol" value="profesor">Profesor/a</label>
+        <label><input type="radio" name="rol" value="tutor">Tutor/a de empresa</label>
+        <label><input type="radio" name="rol" value="empresa">Empresario/a</label>
+        <label><input type="radio" name="rol" value="est2026">Estudiante egresado/a 2026</label>
+        <label><input type="radio" name="rol" value="est2027">Estudiante 2027</label>
+        <label><input type="radio" name="rol" value="equipo">Equipo DGETyFP · autoridad</label>
+        <label><input type="radio" name="rol" value="otro">Otro / prensa</label>
+      </div>
+    </div>
+    <div id="bEsc" hidden><label class="lb" for="escuela">Tu escuela</label>
+      <select id="escuela"><option value="">Elegí tu escuela</option></select></div>
+    <div id="bLiv" hidden><label class="lb" for="living">Área de tu especialidad</label>
+      <select id="living"><option value="">Elegí el área</option></select></div>
+    <div id="bInst" hidden><label class="lb" for="inst" id="lInst">Escuela o empresa</label><input id="inst" autocomplete="organization"></div>
+    <input type="text" id="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <p class="priv">Tus datos se usan solo para la acreditación y los certificados de la jornada. Se guardan en una planilla privada de la DGETyFP.</p>
+    <button class="btn" id="env" type="submit">Acreditarme</button>
+    <p class="msg err" id="err"></p>
+  </form>
+</section>
+
+<section class="card rz" id="res" hidden>
+  <span class="tag" id="rTag">Acreditación lista</span>
+  <p style="margin:8px 0 0;color:var(--muted)" id="rHola"></p>
+  <h2 id="rEsp"></h2>
+  <div class="co" id="rCo"></div>
+  <p class="dn" id="rDn"></p>
+  <div class="mapa" id="mapa"></div>
+  <div class="cuando"><b>¿Cuándo?</b> Primero vamos todos al auditorio. A las 11:20, después del living de experiencias, andá a tu espacio. Hacé una captura de esta pantalla.</div>
+  <p style="margin-top:14px"><button class="btn ln sm" id="otra">Acreditar a otra persona</button></p>
+</section>
+</main>
+<script src="assets/config.js"></script>
+<script>
+const ESCUELAS = [
+  ['IPEA 33 “Humberto Volando” (James Craik)', 'agro'], ['IPEA 127 “Dr. Mateo Carusillo” (Villa Reducción)', 'agro'],
+  ['IPEA 222 “Américo Milani” (San Francisco)', 'agro'], ['IPEA 403 “Edith Ferri de Macías” (Las Varas)', 'agro'],
+  ['IPEMyT 89 “Paula Albarracín” (Devoto)', 'electro1'], ['IPET 430 Zona Norte (Córdoba)', 'electro1'],
+  ['IPEMyT 149 “Alejandro Carbó”', 'electro2'], ['IPEMyT 310 “Puerto Argentino”', 'electro2'],
+  ['IPET 50 “Ing. Emilio F. Olmos” (San Francisco)', 'industria'], ['IPEMyT 173 “Gdor. Juan B. Bustos” (Morrison)', 'industria'],
+  ['IPET 70 “Prof. Dr. Humberto Dionisi” (Córdoba)', 'construccion'], ['IPET 129 “Héroes de Malvinas” (Córdoba)', 'construccion'],
+  ['IPETyM 133 “Florencio Escardó”', 'construccion'], ['PROA San Francisco', 'tecnologia'],
+  ['IPETyM 246 “Amadeo Sabattini”', 'tecnologia'], ['IPET 110 “Manuel Hidalgo” (Canteras Quilpo)', 'tecnologia']
+];
+const LIV = {
+  agro: ['Agro', 'agro, producción agropecuaria y alimentos', 0, 0, 'Agro'], electro1: ['Electromecánica I', 'electromecánica y electricidad', 0, 1, 'Electro I'],
+  electro2: ['Electromecánica II', 'electromecánica y automatización', 1, 0, 'Electro II'], industria: ['Industria y mecánica', 'mecánica, industria y procesos', 1, 1, 'Industria'],
+  construccion: ['Construcción y madera', 'construcciones, maestro mayor de obras y madera', 2, 0, 'Construcción'], tecnologia: ['Tecnología y óptica', 'programación, informática, electrónica y óptica', 2, 1, 'Tecnología']
+};
+const ESP = {
+  inspector: ['Mesa de inspectores', 'Coordina: Clau Méndez', 'Zona de trabajo, lado izquierdo, adelante: la mesa redonda.'],
+  director: ['Mesa de directores', 'Coordina: Noemí', 'Zona de trabajo, lado izquierdo: los 3 tablones detrás de la mesa de inspectores.'],
+  profesor: ['Mesa de profesores + tutores', 'Coordina: Claudia Gregorat', 'Zona de trabajo, lado derecho: los 4 tablones.'],
+  tutor: ['Mesa de profesores + tutores', 'Coordina: Claudia Gregorat', 'Zona de trabajo, lado derecho: los 4 tablones.'],
+  empresa: ['Mesa de empresarios', 'Coordina: Luis Rico', 'Zona de trabajo, lado derecho, al fondo: las 3 mesas redondas.'],
+  equipo: ['Equipo organizador', 'Coordinación general: Celeste Ahumada', 'Presentate en la mesa de orientación del ingreso para recibir tu tarea.'],
+  otro: ['Plenario', 'Mesa de orientación del ingreso', 'Quedate en el plenario; en la mesa de orientación te indican dónde sumarte.']
+};
+const $ = id => document.getElementById(id);
+ESCUELAS.forEach(e => $('escuela').add(new Option(e[0], e[0])));
+Object.keys(LIV).forEach(k => $('living').add(new Option(LIV[k][0] + ' · ' + LIV[k][1], k)));
+const rol = () => (document.querySelector('input[name=rol]:checked') || {}).value || '';
+$('roles').onchange = () => {
+  const r = rol();
+  $('bEsc').hidden = r !== 'est2026';
+  $('bLiv').hidden = r !== 'est2027';
+  $('bInst').hidden = !r || r === 'est2026';
+  $('lInst').textContent = r === 'empresa' || r === 'tutor' ? 'Empresa' : (r === 'equipo' || r === 'otro' ? 'Institución (opcional)' : 'Escuela');
+};
+
+function mapa(clave) {
+  const on = '#C55A11', off = '#D6DCEA', hl = k => k === clave;
+  const tag = (k, s) => `<g opacity="${hl(k) ? 1 : .55}">${s}</g>`;
+  let s = `<svg viewBox="0 0 280 300" role="img" aria-label="Mapa del salón con tu espacio resaltado">
+  <rect x="2" y="2" width="276" height="296" rx="6" fill="#FAFAF7" stroke="#1B2E5E" stroke-width="2"/>
+  <rect x="95" y="2" width="90" height="26" fill="#3a3a3a"/><text x="140" y="19" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">ESCENARIO</text>
+  <rect x="20" y="36" width="240" height="44" rx="4" fill="${clave === 'otro' ? '#FDEBDD' : '#EEF1F6'}" stroke="${clave === 'otro' ? on : off}"/>
+  <text x="140" y="62" font-size="10" fill="#5A6685" text-anchor="middle" font-weight="700">PLENARIO (auditorio)</text>
+  <line x1="8" y1="90" x2="272" y2="90" stroke="#C55A11" stroke-dasharray="5 4"/>`;
+  const insp = hl('inspector'), dir = hl('director');
+  s += tag('inspector', `<circle cx="38" cy="116" r="15" fill="${insp ? '#FDEBDD' : '#fff'}" stroke="${insp ? on : off}" stroke-width="${insp ? 3 : 1.5}"/><text x="38" y="145" font-size="8.5" text-anchor="middle" fill="#1B2E5E" font-weight="700">Inspectores</text>`);
+  let t = ''; for (let i = 0; i < 3; i++) t += `<rect x="31" y="${158 + i * 30}" width="14" height="22" fill="${dir ? '#FDEBDD' : '#fff'}" stroke="${dir ? on : off}" stroke-width="${dir ? 3 : 1.5}"/>`;
+  s += tag('director', t + `<text x="38" y="258" font-size="8.5" text-anchor="middle" fill="#1B2E5E" font-weight="700">Directores</text>`);
+  const pt = hl('profesor') || hl('tutor'); t = '';
+  for (const x of [222, 248]) for (let i = 0; i < 2; i++) t += `<rect x="${x}" y="${102 + i * 30}" width="12" height="22" fill="${pt ? '#FDEBDD' : '#fff'}" stroke="${pt ? on : off}" stroke-width="${pt ? 3 : 1.5}"/>`;
+  s += `<g opacity="${pt ? 1 : .55}">${t}<text x="241" y="168" font-size="8.5" text-anchor="middle" fill="#1B2E5E" font-weight="700">Profes + tutores</text></g>`;
+  const em = hl('empresa'); t = '';
+  for (const [x, y] of [[230, 190], [254, 190], [242, 214]]) t += `<circle cx="${x}" cy="${y}" r="10" fill="${em ? '#FDEBDD' : '#fff'}" stroke="${em ? on : off}" stroke-width="${em ? 3 : 1.5}"/>`;
+  s += tag('empresa', t + `<text x="242" y="240" font-size="8.5" text-anchor="middle" fill="#1B2E5E" font-weight="700">Empresarios</text>`);
+  Object.keys(LIV).forEach(k => {
+    const [, , r, c, n] = LIV[k], x = 105 + c * 70, y = 118 + r * 52, h = hl(k);
+    s += tag(k, `<circle cx="${x}" cy="${y}" r="22" fill="${h ? '#FDEBDD' : '#F3EEF9'}" stroke="${h ? on : '#b49ad8'}" stroke-width="${h ? 3 : 1.2}" stroke-dasharray="${h ? '' : '3 3'}"/><text x="${x}" y="${y + 3}" font-size="7.5" text-anchor="middle" fill="#5d3f96" font-weight="700">${n}</text>`);
+  });
+  s += `<text x="140" y="278" font-size="8.5" text-anchor="middle" fill="#5d3f96" font-weight="700">Livings de estudiantes</text>
+  <rect x="110" y="292" width="60" height="6" fill="#69ACDF"/><text x="140" y="288" font-size="8" text-anchor="middle" fill="#1B2E5E" font-weight="700">INGRESO · QR${clave === 'equipo' ? ' ◀' : ''}</text></svg>`;
+  return s;
+}
+
+function mostrar(nombre, clave, repetido) {
+  let e;
+  if (LIV[clave]) { const l = LIV[clave]; e = ['Living ' + l[0], 'Coordinan: integrantes del equipo técnico', `Centro del salón, ${['primera', 'segunda', 'tercera'][l[2]]} fila, a la ${l[3] ? 'derecha' : 'izquierda'}. Un espacio distendido con mantas y puffs.`]; }
+  else e = ESP[clave] || ESP.otro;
+  $('rTag').textContent = repetido ? 'Ya estabas acreditado/a' : 'Acreditación lista';
+  $('rHola').textContent = nombre ? 'Hola, ' + nombre.split(' ')[0] + '. Tu espacio de trabajo es:' : 'Tu espacio de trabajo es:';
+  $('rEsp').textContent = e[0]; $('rCo').textContent = e[1]; $('rDn').textContent = e[2];
+  $('mapa').innerHTML = mapa(clave);
+  $('form').hidden = true; $('res').hidden = false; window.scrollTo(0, 0);
+}
+
+$('fa').onsubmit = async ev => {
+  ev.preventDefault(); $('err').textContent = '';
+  const r = rol(), nombre = $('nombre').value.trim(), dni = $('dni').value.replace(/\D/g, ''), email = $('email').value.trim();
+  if (nombre.length < 3) return $('err').textContent = 'Escribí tu nombre y apellido.';
+  if (dni.length < 7) return $('err').textContent = 'Revisá el DNI (solo números, sin puntos).';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $('err').textContent = 'Revisá el email.';
+  if (!r) return $('err').textContent = 'Elegí con qué rol venís.';
+  if (r === 'est2026' && !$('escuela').value) return $('err').textContent = 'Elegí tu escuela.';
+  if (r === 'est2027' && !$('living').value) return $('err').textContent = 'Elegí el área de tu especialidad.';
+  const inst = r === 'est2026' ? $('escuela').value : $('inst').value.trim();
+  const body = new URLSearchParams({ fuente: 'web-plandual', accion: 'acreditacion', nombre, dni, email, rol: r, institucion: inst, living: $('living').value, web: $('web').value });
+  $('env').disabled = true; $('env').textContent = 'Acreditando…';
+  try {
+    const j = await (await fetch(PD.SCRIPT_URL, { method: 'POST', body })).json();
+    if (!j.ok) throw new Error(j.error || 'No se pudo acreditar.');
+    let clave = j.clave || r;
+    if (r === 'est2026' && !j.repetido) clave = (ESCUELAS.find(e => e[0] === inst) || [])[1] || clave;
+    try { localStorage.setItem('pd_acred', JSON.stringify({ nombre, clave })); } catch (e) {}
+    mostrar(nombre, clave, j.repetido);
+  } catch (e) {
+    $('err').textContent = (e && e.message && !/fetch|JSON/i.test(e.message)) ? e.message : 'No hay conexión con el servidor. Probá de nuevo o acercate a la mesa de orientación.';
+  } finally { $('env').disabled = false; $('env').textContent = 'Acreditarme'; }
+};
+$('otra').onclick = () => { try { localStorage.removeItem('pd_acred'); } catch (e) {} $('fa').reset(); $('roles').onchange(); $('res').hidden = true; $('form').hidden = false; };
+try { const g = JSON.parse(localStorage.getItem('pd_acred') || 'null'); if (g && g.clave) mostrar(g.nombre, g.clave, true); } catch (e) {}
+</script>
+</body>
+</html>
