@@ -37,7 +37,7 @@ main{max-width:620px}
 <main>
 <section class="card" id="form">
   <h2>¡Bienvenida, bienvenido!</h2>
-  <p class="hint">Completá tus datos y elegí con qué rol venís. Te mostramos el espacio de trabajo que te toca después del auditorio.</p>
+  <p class="hint">Completá tus datos y elegí con qué rol venís. Te mostramos tu sector, donde vas a estar toda la jornada.</p>
   <form class="f" id="fa" novalidate>
     <div><label class="lb" for="nombre">Nombre y apellido</label><input id="nombre" autocomplete="name" required></div>
     <div><label class="lb" for="dni">DNI (solo números)</label><input id="dni" inputmode="numeric" pattern="[0-9]*" maxlength="9" required></div>
@@ -74,7 +74,7 @@ main{max-width:620px}
   <div class="co" id="rCo"></div>
   <p class="dn" id="rDn"></p>
   <div class="mapa" id="mapa"></div>
-  <div class="cuando"><b>¿Cuándo?</b> Primero vamos todos al auditorio. A las 11:20, después del living de experiencias, andá a tu espacio. Hacé una captura de esta pantalla.</div>
+  <div class="cuando"><b>¿Y ahora?</b> No hay filas de sillas: al llegar, andá directo a tu sector. Desde ahí vas a escuchar los discursos y trabajar. Hacé una captura de esta pantalla.</div>
   <p style="margin-top:14px"><button class="btn ln sm" id="otra">Acreditar a otra persona</button></p>
 </section>
 </main>
@@ -96,13 +96,14 @@ const LIV = {
   construccion: ['Construcción y madera', 'construcciones, maestro mayor de obras y madera', 2, 0, 'Construcción'], tecnologia: ['Tecnología y óptica', 'programación, informática, electrónica y óptica', 2, 1, 'Tecnología']
 };
 const ESP = {
-  inspector: ['Mesa de inspectores', 'Coordina: Clau Méndez', 'Zona de trabajo, lado izquierdo, adelante: la mesa redonda.'],
-  director: ['Mesa de directores', 'Coordina: Noemí', 'Zona de trabajo, lado izquierdo: los 3 tablones detrás de la mesa de inspectores.'],
-  profesor: ['Mesa de profesores + tutores', 'Coordina: Claudia Gregorat', 'Zona de trabajo, lado derecho: los 4 tablones.'],
-  tutor: ['Mesa de profesores + tutores', 'Coordina: Claudia Gregorat', 'Zona de trabajo, lado derecho: los 4 tablones.'],
-  empresa: ['Mesa de empresarios', 'Coordina: Luis Rico', 'Zona de trabajo, lado derecho, al fondo: las 3 mesas redondas.'],
+  inspector: ['Sector de inspectores', 'Coordina: Clau Méndez', 'Sector de la izquierda, adelante (cerca del escenario).'],
+  director: ['Sector de directores', 'Coordina: Noemí', 'Sector de la izquierda, detrás de inspectores.'],
+  profesor: ['Sector de profesores + tutores', 'Coordina: Claudia Gregorat', 'Sector de la derecha, adelante (cerca del escenario).'],
+  tutor: ['Sector de profesores + tutores', 'Coordina: Claudia Gregorat', 'Sector de la derecha, adelante (cerca del escenario).'],
+  empresa: ['Sector de empresarios', 'Coordina: Luis Rico', 'Sector de la derecha, detrás de profesores y tutores.'],
   equipo: ['Equipo organizador', 'Coordinación general: Celeste Ahumada', 'Presentate en la mesa de orientación del ingreso para recibir tu tarea.'],
-  otro: ['Plenario', 'Mesa de orientación del ingreso', 'Quedate en el plenario; en la mesa de orientación te indican dónde sumarte.']
+  e27: ['Sector de estudiantes', 'Coordinan: integrantes del equipo técnico', 'Centro del salón: sumate al grupo de tu especialidad.'],
+  otro: ['Mesa de orientación', 'En el ingreso', 'Acercate a la mesa de orientación: te indican dónde ubicarte.']
 };
 const $ = id => document.getElementById(id);
 ESCUELAS.forEach(e => $('escuela').add(new Option(e[0], e[0])));
@@ -117,39 +118,39 @@ $('roles').onchange = () => {
 };
 
 function mapa(clave) {
-  const on = '#C55A11', off = '#D6DCEA', hl = k => k === clave;
-  const tag = (k, s) => `<g opacity="${hl(k) ? 1 : .55}">${s}</g>`;
-  let s = `<svg viewBox="0 0 280 300" role="img" aria-label="Mapa del salón con tu espacio resaltado">
+  const X = x => x * 10, Y = y => 30 + (y - 4) * 7.5, on = '#C55A11';
+  const SEC = { inspector: 'insp', director: 'dir', profesor: 'prof', tutor: 'prof', empresa: 'emp' };
+  const k0 = SEC[clave] || clave, est = !!LIV[clave] || clave === 'e27';
+  const Z = [['insp', 0.7, 6, 6.6, 6, 'Inspectores', [[4, 8.6]]], ['dir', 0.7, 12.8, 6.6, 15.4, 'Directores', [[4, 15], [4, 18.6], [4, 22.2]]],
+    ['prof', 20.7, 6, 6.6, 13.4, 'Profes + tutores', [[22.4, 8.8], [25.6, 8.8], [22.4, 13], [25.6, 13]]], ['emp', 20.7, 20.2, 6.6, 10.6, 'Empresarios', [[22.4, 22.8], [25.6, 22.8], [24, 26]]]];
+  let s = `<svg viewBox="0 0 280 300" role="img" aria-label="Mapa del salón con tu sector resaltado">
   <rect x="2" y="2" width="276" height="296" rx="6" fill="#FAFAF7" stroke="#1B2E5E" stroke-width="2"/>
-  <rect x="95" y="2" width="90" height="26" fill="#3a3a3a"/><text x="140" y="19" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">ESCENARIO</text>
-  <rect x="20" y="36" width="240" height="44" rx="4" fill="${clave === 'otro' ? '#FDEBDD' : '#EEF1F6'}" stroke="${clave === 'otro' ? on : off}"/>
-  <text x="140" y="62" font-size="10" fill="#5A6685" text-anchor="middle" font-weight="700">PLENARIO (auditorio)</text>
-  <line x1="8" y1="90" x2="272" y2="90" stroke="#C55A11" stroke-dasharray="5 4"/>`;
-  const insp = hl('inspector'), dir = hl('director');
-  s += tag('inspector', `<circle cx="38" cy="116" r="15" fill="${insp ? '#FDEBDD' : '#fff'}" stroke="${insp ? on : off}" stroke-width="${insp ? 3 : 1.5}"/><text x="38" y="145" font-size="8.5" text-anchor="middle" fill="#1B2E5E" font-weight="700">Inspectores</text>`);
-  let t = ''; for (let i = 0; i < 3; i++) t += `<rect x="31" y="${158 + i * 30}" width="14" height="22" fill="${dir ? '#FDEBDD' : '#fff'}" stroke="${dir ? on : off}" stroke-width="${dir ? 3 : 1.5}"/>`;
-  s += tag('director', t + `<text x="38" y="258" font-size="8.5" text-anchor="middle" fill="#1B2E5E" font-weight="700">Directores</text>`);
-  const pt = hl('profesor') || hl('tutor'); t = '';
-  for (const x of [222, 248]) for (let i = 0; i < 2; i++) t += `<rect x="${x}" y="${102 + i * 30}" width="12" height="22" fill="${pt ? '#FDEBDD' : '#fff'}" stroke="${pt ? on : off}" stroke-width="${pt ? 3 : 1.5}"/>`;
-  s += `<g opacity="${pt ? 1 : .55}">${t}<text x="241" y="168" font-size="8.5" text-anchor="middle" fill="#1B2E5E" font-weight="700">Profes + tutores</text></g>`;
-  const em = hl('empresa'); t = '';
-  for (const [x, y] of [[230, 190], [254, 190], [242, 214]]) t += `<circle cx="${x}" cy="${y}" r="10" fill="${em ? '#FDEBDD' : '#fff'}" stroke="${em ? on : off}" stroke-width="${em ? 3 : 1.5}"/>`;
-  s += tag('empresa', t + `<text x="242" y="240" font-size="8.5" text-anchor="middle" fill="#1B2E5E" font-weight="700">Empresarios</text>`);
-  Object.keys(LIV).forEach(k => {
-    const [, , r, c, n] = LIV[k], x = 105 + c * 70, y = 118 + r * 52, h = hl(k);
-    s += tag(k, `<circle cx="${x}" cy="${y}" r="22" fill="${h ? '#FDEBDD' : '#F3EEF9'}" stroke="${h ? on : '#b49ad8'}" stroke-width="${h ? 3 : 1.2}" stroke-dasharray="${h ? '' : '3 3'}"/><text x="${x}" y="${y + 3}" font-size="7.5" text-anchor="middle" fill="#5d3f96" font-weight="700">${n}</text>`);
+  <rect x="95" y="2" width="90" height="24" fill="#3a3a3a"/><text x="140" y="18" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">ESCENARIO</text>`;
+  const zona = (k, x, y, w, h, n, ms, sel) => {
+    s += `<rect x="${X(x)}" y="${Y(y)}" width="${w * 10}" height="${h * 7.5}" rx="8" fill="${sel ? '#FDEBDD' : '#F3F5F9'}" stroke="${sel ? on : '#c3c8d4'}" stroke-width="${sel ? 3 : 1}" stroke-dasharray="${sel ? '' : '4 3'}"/>`;
+    ms.forEach(([mx, my]) => s += `<circle cx="${X(mx)}" cy="${Y(my)}" r="7" fill="#fff" stroke="${sel ? on : '#b8c2d6'}" stroke-width="${sel ? 2 : 1}"/>`);
+    s += `<text x="${X(x + w / 2)}" y="${Y(y + h) - 6}" font-size="8" text-anchor="middle" fill="${sel ? on : '#5A6685'}" font-weight="800">${n}</text>`;
+  };
+  Z.forEach(z => zona(z[0], z[1], z[2], z[3], z[4], z[5], z[6], z[0] === k0));
+  s += `<rect x="${X(8.1)}" y="${Y(6)}" width="118" height="${29.6 * 7.5}" rx="8" fill="${est ? '#FBF6FF' : '#F3F5F9'}" stroke="${est ? '#7a5bb0' : '#c3c8d4'}" stroke-dasharray="4 3"/>`;
+  const keys = ['agro', 'electro1', 'electro2', 'industria', 'construccion', 'tecnologia'];
+  keys.forEach((k, i) => {
+    const gx = 11 + (i % 2) * 6, gy = 8.6 + Math.floor(i / 2) * 9.2, sel = k === k0;
+    s += `<rect x="${X(gx - 2.8)}" y="${Y(gy - 1.6)}" width="56" height="52" rx="6" fill="${sel ? '#FDEBDD' : 'none'}" stroke="${sel ? on : 'none'}" stroke-width="3"/>`;
+    [[gx - 1.3, gy], [gx + 1.3, gy]].forEach(([mx, my]) => s += `<circle cx="${X(mx)}" cy="${Y(my)}" r="7" fill="#fff" stroke="${sel ? on : '#c9b8e6'}" stroke-width="${sel ? 2 : 1}"/>`);
+    s += `<text x="${X(gx)}" y="${Y(gy + 2.8)}" font-size="7.5" text-anchor="middle" fill="${sel ? on : '#7a5bb0'}" font-weight="800">${LIV[k][4]}</text>`;
   });
-  s += `<text x="140" y="278" font-size="8.5" text-anchor="middle" fill="#5d3f96" font-weight="700">Livings de estudiantes</text>
-  <rect x="110" y="292" width="60" height="6" fill="#69ACDF"/><text x="140" y="288" font-size="8" text-anchor="middle" fill="#1B2E5E" font-weight="700">INGRESO · QR${clave === 'equipo' ? ' ◀' : ''}</text></svg>`;
+  s += `<text x="140" y="${Y(35)}" font-size="8" text-anchor="middle" fill="#5d3f96" font-weight="800">ESTUDIANTES${clave === 'e27' ? ' 2027 ◀' : ''}</text>
+  <rect x="110" y="292" width="60" height="6" fill="#69ACDF"/><text x="140" y="287" font-size="8" text-anchor="middle" fill="#1B2E5E" font-weight="700">INGRESO · QR${clave === 'equipo' || clave === 'otro' ? ' ◀' : ''}</text></svg>`;
   return s;
 }
 
 function mostrar(nombre, clave, repetido) {
   let e;
-  if (LIV[clave]) { const l = LIV[clave]; e = ['Living ' + l[0], 'Coordinan: integrantes del equipo técnico', `Centro del salón, ${['primera', 'segunda', 'tercera'][l[2]]} fila, a la ${l[3] ? 'derecha' : 'izquierda'}. Un espacio distendido con mantas y puffs.`]; }
+  if (LIV[clave]) { const l = LIV[clave]; e = ['Estudiantes · ' + l[0], 'Coordinan: integrantes del equipo técnico', 'Centro del salón, en las mesas con el cartel ' + l[0] + ', junto a estudiantes de tu misma área.']; }
   else e = ESP[clave] || ESP.otro;
   $('rTag').textContent = repetido ? 'Ya estabas acreditado/a' : 'Acreditación lista';
-  $('rHola').textContent = nombre ? 'Hola, ' + nombre.split(' ')[0] + '. Tu espacio de trabajo es:' : 'Tu espacio de trabajo es:';
+  $('rHola').textContent = nombre ? 'Hola, ' + nombre.split(' ')[0] + '. Tu lugar es:' : 'Tu lugar es:';
   $('rEsp').textContent = e[0]; $('rCo').textContent = e[1]; $('rDn').textContent = e[2];
   $('mapa').innerHTML = mapa(clave);
   $('form').hidden = true; $('res').hidden = false; window.scrollTo(0, 0);
@@ -171,7 +172,8 @@ $('fa').onsubmit = async ev => {
     const j = await (await fetch(PD.SCRIPT_URL, { method: 'POST', body })).json();
     if (!j.ok) throw new Error(j.error || 'No se pudo acreditar.');
     let clave = j.clave || r;
-    if (r === 'est2026' && !j.repetido) clave = (ESCUELAS.find(e => e[0] === inst) || [])[1] || clave;
+    if (r === 'est2027') clave = 'e27';
+    else if (r === 'est2026' && !j.repetido) clave = (ESCUELAS.find(e => e[0] === inst) || [])[1] || clave;
     try { localStorage.setItem('pd_acred', JSON.stringify({ nombre, clave })); } catch (e) {}
     mostrar(nombre, clave, j.repetido);
   } catch (e) {
