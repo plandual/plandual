@@ -97,12 +97,12 @@ const LIV = {
 };
 const ESP = {
   inspector: ['Sector de inspectores', 'Coordina: Clau Méndez', 'Sector de la izquierda, adelante (cerca del escenario).'],
-  director: ['Sector de directores', 'Coordina: Noemí', 'Sector de la izquierda, detrás de inspectores.'],
+  director: ['Sector de directores', 'Coordina: Noemí', 'Sector de arriba a la izquierda, junto a inspectores (cerca del escenario).'],
   profesor: ['Sector de profesores + tutores', 'Coordina: Claudia Gregorat', 'Sector de la derecha, adelante (cerca del escenario).'],
   tutor: ['Sector de profesores + tutores', 'Coordina: Claudia Gregorat', 'Sector de la derecha, adelante (cerca del escenario).'],
-  empresa: ['Lugar reservado para empresas', 'Coordina: Luis Rico', 'Las empresas tienen un lugar reservado: en el ingreso te acompaña alguien del equipo.'],
+  empresa: ['Lugar reservado para empresas', 'Coordina: Luis Rico', 'Lugar reservado para empresas, a la derecha del salón, detrás de profesores y tutores. Coordina Luis Rico.'],
   equipo: ['Equipo organizador', 'Coordinación general: Celeste Ahumada', 'Presentate en la mesa de orientación del ingreso para recibir tu tarea.'],
-  e27: ['Sector de estudiantes', 'Coordinan: integrantes del equipo técnico', 'Centro del salón: sumate al grupo de tu especialidad.'],
+  est: ['Sector de estudiantes', 'Coordinan: integrantes del equipo técnico', 'Centro del salón: 18 mesas para estudiantes 2026 y 2027. Sentate donde quieras, mezclándote con chicos de otras escuelas.'],
   otro: ['Mesa de orientación', 'En el ingreso', 'Acercate a la mesa de orientación: te indican dónde ubicarte.']
 };
 const $ = id => document.getElementById(id);
@@ -112,7 +112,7 @@ const rol = () => (document.querySelector('input[name=rol]:checked') || {}).valu
 $('roles').onchange = () => {
   const r = rol();
   $('bEsc').hidden = r !== 'est2026';
-  $('bLiv').hidden = r !== 'est2027';
+  $('bLiv').hidden = true;
   $('bInst').hidden = !r || r === 'est2026';
   $('lInst').textContent = r === 'empresa' || r === 'tutor' ? 'Empresa' : (r === 'equipo' || r === 'otro' ? 'Institución (opcional)' : 'Escuela');
 };
@@ -120,35 +120,29 @@ $('roles').onchange = () => {
 function mapa(clave) {
   const X = x => x * 10, Y = y => 30 + (y - 4) * 7.5, on = '#C55A11';
   const SEC = { inspector: 'insp', director: 'dir', profesor: 'prof', tutor: 'prof', empresa: 'emp' };
-  const k0 = SEC[clave] || clave, est = !!LIV[clave] || clave === 'e27';
-  const Z = [['insp', 0.7, 6, 6.6, 6, 'Inspectores', [[4, 8.6]]], ['dir', 0.7, 12.8, 6.6, 15.4, 'Directores', [[4, 15], [4, 18.6], [4, 22.2]]],
-    ['prof', 20.7, 6, 6.6, 13.4, 'Profes + tutores', [[22.4, 8.8], [25.6, 8.8], [22.4, 13], [25.6, 13]]]];
+  const k0 = SEC[clave] || clave;
+  const est = [];
+  [9.9, 13.4, 16.9].forEach(x => [8.3, 12.9, 17.5, 22.1, 26.7, 31.3].forEach(y => est.push([x, y])));
+  const Z = [['insp', 0.7, 6, 6.6, 6, 'Inspectores', [[4, 8.6]]], ['dir', 0.7, 12.8, 6.6, 9, 'Directores', [[4, 14.8], [4, 18.0]]],
+    ['est', 8.1, 6, 11.8, 29.6, 'Estudiantes', est],
+    ['prof', 20.7, 6, 6.6, 13.4, 'Profes + tutores', [[22.4, 8.8], [25.6, 8.8], [22.4, 13], [25.6, 13]]], ['emp', 20.7, 20.2, 6.6, 10.6, 'Empresas', []]];
   let s = `<svg viewBox="0 0 280 300" role="img" aria-label="Mapa del salón con tu sector resaltado">
   <rect x="2" y="2" width="276" height="296" rx="6" fill="#FAFAF7" stroke="#1B2E5E" stroke-width="2"/>
   <rect x="95" y="2" width="90" height="24" fill="#3a3a3a"/><text x="140" y="18" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">ESCENARIO</text>`;
-  const zona = (k, x, y, w, h, n, ms, sel) => {
+  Z.forEach(([k, x, y, w, h, n, ms]) => {
+    const sel = k === k0;
     s += `<rect x="${X(x)}" y="${Y(y)}" width="${w * 10}" height="${h * 7.5}" rx="8" fill="${sel ? '#FDEBDD' : '#F3F5F9'}" stroke="${sel ? on : '#c3c8d4'}" stroke-width="${sel ? 3 : 1}" stroke-dasharray="${sel ? '' : '4 3'}"/>`;
     ms.forEach(([mx, my]) => s += `<circle cx="${X(mx)}" cy="${Y(my)}" r="7" fill="#fff" stroke="${sel ? on : '#b8c2d6'}" stroke-width="${sel ? 2 : 1}"/>`);
-    s += `<text x="${X(x + w / 2)}" y="${Y(y + h) - 6}" font-size="8" text-anchor="middle" fill="${sel ? on : '#5A6685'}" font-weight="800">${n}</text>`;
-  };
-  Z.forEach(z => zona(z[0], z[1], z[2], z[3], z[4], z[5], z[6], z[0] === k0));
-  s += `<rect x="${X(8.1)}" y="${Y(6)}" width="118" height="${29.6 * 7.5}" rx="8" fill="${est ? '#FBF6FF' : '#F3F5F9'}" stroke="${est ? '#7a5bb0' : '#c3c8d4'}" stroke-dasharray="4 3"/>`;
-  const keys = ['agro', 'electro1', 'electro2', 'industria', 'construccion', 'tecnologia'];
-  keys.forEach((k, i) => {
-    const gx = 11 + (i % 2) * 6, gy = 8.6 + Math.floor(i / 2) * 9.2, sel = k === k0;
-    s += `<rect x="${X(gx - 2.8)}" y="${Y(gy - 1.6)}" width="56" height="52" rx="6" fill="${sel ? '#FDEBDD' : 'none'}" stroke="${sel ? on : 'none'}" stroke-width="3"/>`;
-    [[gx - 1.3, gy], [gx + 1.3, gy]].forEach(([mx, my]) => s += `<circle cx="${X(mx)}" cy="${Y(my)}" r="7" fill="#fff" stroke="${sel ? on : '#c9b8e6'}" stroke-width="${sel ? 2 : 1}"/>`);
-    s += `<text x="${X(gx)}" y="${Y(gy + 2.8)}" font-size="7.5" text-anchor="middle" fill="${sel ? on : '#7a5bb0'}" font-weight="800">${LIV[k][4]}</text>`;
+    s += `<text x="${X(x + w / 2)}" y="${Y(y + h) - 5}" font-size="8" text-anchor="middle" fill="${sel ? on : '#5A6685'}" font-weight="800">${n}</text>`;
   });
-  s += `<text x="140" y="${Y(35)}" font-size="8" text-anchor="middle" fill="#5d3f96" font-weight="800">ESTUDIANTES${clave === 'e27' ? ' 2027 ◀' : ''}</text>
-  <rect x="110" y="292" width="60" height="6" fill="#69ACDF"/><text x="140" y="287" font-size="8" text-anchor="middle" fill="#1B2E5E" font-weight="700">INGRESO · QR${clave === 'equipo' || clave === 'otro' || clave === 'empresa' ? ' ◀' : ''}</text></svg>`;
+  s += `<rect x="110" y="292" width="60" height="6" fill="#69ACDF"/><text x="140" y="287" font-size="8" text-anchor="middle" fill="#1B2E5E" font-weight="700">INGRESO · QR${clave === 'equipo' || clave === 'otro' ? ' ◀' : ''}</text></svg>`;
   return s;
 }
 
 function mostrar(nombre, clave, repetido) {
   let e;
-  if (LIV[clave]) { const l = LIV[clave]; e = ['Estudiantes · ' + l[0], 'Coordinan: integrantes del equipo técnico', 'Centro del salón, en las mesas con el cartel ' + l[0] + ', junto a estudiantes de tu misma área.']; }
-  else e = ESP[clave] || ESP.otro;
+  if (LIV[clave] || clave === 'e27') clave = 'est';
+  e = ESP[clave] || ESP.otro;
   $('rTag').textContent = repetido ? 'Ya estabas acreditado/a' : 'Acreditación lista';
   $('rHola').textContent = nombre ? 'Hola, ' + nombre.split(' ')[0] + '. Tu lugar es:' : 'Tu lugar es:';
   $('rEsp').textContent = e[0]; $('rCo').textContent = e[1]; $('rDn').textContent = e[2];
@@ -164,16 +158,14 @@ $('fa').onsubmit = async ev => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $('err').textContent = 'Revisá el email.';
   if (!r) return $('err').textContent = 'Elegí con qué rol venís.';
   if (r === 'est2026' && !$('escuela').value) return $('err').textContent = 'Elegí tu escuela.';
-  if (r === 'est2027' && !$('living').value) return $('err').textContent = 'Elegí el área de tu especialidad.';
   const inst = r === 'est2026' ? $('escuela').value : $('inst').value.trim();
-  const body = new URLSearchParams({ fuente: 'web-plandual', accion: 'acreditacion', nombre, dni, email, rol: r, institucion: inst, living: $('living').value, web: $('web').value });
+  const body = new URLSearchParams({ fuente: 'web-plandual', accion: 'acreditacion', nombre, dni, email, rol: r, institucion: inst, living: $('living').value || 'agro', web: $('web').value });
   $('env').disabled = true; $('env').textContent = 'Acreditando…';
   try {
     const j = await (await fetch(PD.SCRIPT_URL, { method: 'POST', body })).json();
     if (!j.ok) throw new Error(j.error || 'No se pudo acreditar.');
     let clave = j.clave || r;
-    if (r === 'est2027') clave = 'e27';
-    else if (r === 'est2026' && !j.repetido) clave = (ESCUELAS.find(e => e[0] === inst) || [])[1] || clave;
+    if (/^est/.test(r)) clave = 'est';
     try { localStorage.setItem('pd_acred', JSON.stringify({ nombre, clave })); } catch (e) {}
     mostrar(nombre, clave, j.repetido);
   } catch (e) {
