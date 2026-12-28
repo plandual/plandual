@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adhesión al Plan Dual 2027 · DGETyFP</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Registro de adhesión de escuelas técnicas al Plan Dual 2027 · DGETyFP, Ministerio de Educación de Córdoba.">
+<meta property="og:title" content="Adhesión al Plan Dual 2027">
+<meta property="og:description" content="Registro de adhesión de escuelas técnicas · DGETyFP · Córdoba">
+<meta property="og:image" content="https://plandual.github.io/plandual/assets/invitacion_og.jpg">
+<meta name="theme-color" content="#1B2E5E">
+<link rel="icon" href="assets/logo-plan-dual.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/pagina-cert.css">
+<style>
+main{max-width:680px}
+.f{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opc label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:700;font-size:14px;background:#fff}
+.opc input{width:auto;margin:0;flex:none}
+.opc label:has(input:checked){border-color:var(--navy);background:#EEF2FA}
+.cons{border-left:4px solid #52A14D;background:#F2F8F1;border-radius:10px;padding:14px 16px;font-size:14.5px;color:#2a3760}
+.cons label{display:flex;gap:10px;align-items:flex-start;font-weight:900;margin-top:10px;cursor:pointer}
+.cons input{width:20px;height:20px;margin:2px 0 0;flex:none}
+.priv{font-size:12.5px;color:var(--muted);margin:0}
+.ok{text-align:center}.ok h2{font-size:26px;margin:8px 0}
+@media (max-width:480px){.two,.opc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<header><div class="w">
+  <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-plan-dual.svg" width="44" height="44" alt="" style="border-radius:50%;background:#fff"><div><small>DGETyFP · MINISTERIO DE EDUCACIÓN DE CÓRDOBA</small><b>Adhesión al Plan Dual 2027</b></div></div>
+</div></header>
+<main>
+<section class="card" id="form">
+  <h2>Registro de adhesión de la institución</h2>
+  <p style="color:#2a3760;margin:6px 0 16px">Completá un registro por escuela. Si la institución ofrece más de una especialidad para el Plan Dual, marcalas todas.</p>
+  <form class="f" id="fa" novalidate>
+    <div class="two">
+      <div><label class="lb" for="ee">EE</label><input id="ee" placeholder="Ej.: EE0311428" autocomplete="off"></div>
+      <div><label class="lb" for="cue">CUE</label><input id="cue" inputmode="numeric" placeholder="Ej.: 140557100" autocomplete="off"></div>
+    </div>
+    <div><label class="lb" for="nom">Nombre de la escuela</label><input id="nom" placeholder="Ej.: IPET N° 397 Manuel González"></div>
+    <div class="two">
+      <div><label class="lb" for="loc">Localidad</label><input id="loc"></div>
+      <div><label class="lb" for="reg">Región</label><select id="reg"><option value="">Elegí…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+    </div>
+    <div><span class="lb">Tipo</span><div class="opc"><label><input type="radio" name="tipo" value="Sede" checked>Sede</label><label><input type="radio" name="tipo" value="Anexo">Anexo</label></div></div>
+    <div><span class="lb">Especialidad/es que adhieren</span><div class="opc" id="esps"><label><input type="checkbox" name="esp" value="AERONÁUTICA — Técnico en Aeronáutica">Técnico en Aeronáutica</label><label><input type="checkbox" name="esp" value="AERONÁUTICA — Técnico Aviónico">Técnico Aviónico</label><label><input type="checkbox" name="esp" value="PRODUCCIÓN AGROPECUARIA — Técnico en Producción Agropecuaria">Técnico en Producción Agropecuaria</label><label><input type="checkbox" name="esp" value="INDUSTRIAS DE LOS ALIMENTOS — Técnico en Industrias de los Alimentos">Técnico en Industrias de los Alimentos</label><label><input type="checkbox" name="esp" value="AUTOMOTORES — Técnico en Automotores">Técnico en Automotores</label><label><input type="checkbox" name="esp" value="FABRICACIÓN INDUSTRIAL DE PRODUCTOS EN MADERA Y MUEBLES — Técnico en Industrialización de la Madera y el Mueble">Técnico en Industrialización de la Madera y el Mueble</label><label><input type="checkbox" name="esp" value="ELECTRICIDAD — Técnico Electricista">Técnico Electricista</label><label><input type="checkbox" name="esp" value="EQUIPOS E INSTALACIONES ELECTROMECÁNICAS — Técnico en Equipos e Instalaciones Electromecánicas">Técnico en Equipos e Instalaciones Electromecánicas</label><label><input type="checkbox" name="esp" value="ELECTRÓNICA — Técnico en Electrónica">Técnico en Electrónica</label><label><input type="checkbox" name="esp" value="INFORMÁTICA — Técnico en Informática Profesional y Personal">Técnico en Informática Profesional y Personal</label><label><input type="checkbox" name="esp" value="INFORMÁTICA — Técnico en Programación">Técnico en Programación</label><label><input type="checkbox" name="esp" value="MECÁNICA — Técnico Mecánico">Técnico Mecánico</label><label><input type="checkbox" name="esp" value="MECÁNICA — Técnico en Mecanización Agropecuaria">Técnico en Mecanización Agropecuaria</label><label><input type="checkbox" name="esp" value="MINERÍA — Técnico Minero">Técnico Minero</label><label><input type="checkbox" name="esp" value="CONSTRUCCIONES — Maestro Mayor de Obras">Maestro Mayor de Obras</label><label><input type="checkbox" name="esp" value="ÓPTICA — Técnico en Óptica Oftálmica e Instrumental">Técnico en Óptica Oftálmica e Instrumental</label><label><input type="checkbox" name="esp" value="INDUSTRIAS DE PROCESOS — Técnico en Industrias de Procesos">Técnico en Industrias de Procesos</label><label><input type="checkbox" name="esp" value="QUÍMICA — Técnico Químico">Técnico Químico</label></div></div>
+    <div><label class="lb" for="ref">Director/a o referente de contacto</label><input id="ref" autocomplete="name"></div>
+    <div class="two">
+      <div><label class="lb" for="mail">Correo electrónico</label><input id="mail" type="email" autocomplete="email"></div>
+      <div><label class="lb" for="tel">Teléfono</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel"></div>
+    </div>
+    <div class="cons">La institución manifiesta su voluntad de implementar el <b>Plan Dual 2027</b>, comprometiéndose a participar de las instancias de articulación entre la escuela y el sector socio-productivo que la Dirección General de Educación Técnica y Formación Profesional disponga a tal efecto.
+      <label><input type="checkbox" id="ok1">Confirmo la voluntad de la institución de adherir al Plan Dual 2027.</label>
+    </div>
+    <p class="priv">Al registrar, los datos quedan asentados en el registro oficial de la DGETyFP.</p>
+    <button class="btn" id="env" type="submit">Registrar adhesión</button>
+    <p class="msg err" id="err"></p>
+  </form>
+</section>
+<section class="card ok" id="ok" hidden>
+  <div style="font-size:44px">✅</div>
+  <h2>¡Adhesión registrada!</h2>
+  <p id="oTxt" style="color:#2a3760;max-width:480px;margin:0 auto"></p>
+  <p style="margin-top:14px"><button class="btn ln sm" id="otra">Registrar otra escuela</button></p>
+</section>
+</main>
+<script>
+const URL_ADH='https://script.google.com/macros/s/AKfycbzJqWgXLnxe6ylzfO2-LPbMqQuAlUtR5hI-6cdJ5pct_4X78UrVyFbZcyiADw2fZqdi_w/exec';
+const $=id=>document.getElementById(id);
+async function enviar(datos){
+  // text/plain evita el bloqueo CORS de Apps Script; reintenta una vez
+  for(let i=0;i<2;i++){
+    try{
+      const r=await fetch(URL_ADH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(datos),redirect:'follow'});
+      return await r.json();
+    }catch(e){
+      if(i===0){await new Promise(r=>setTimeout(r,1500));continue}
+      // último recurso: envío sin leer respuesta
+      await fetch(URL_ADH,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(datos)});
+      return {result:'success',sinConfirmar:true};
+    }
+  }
+}
+$('fa').onsubmit=async ev=>{
+  ev.preventDefault();$('err').textContent='';
+  const esps=[...document.querySelectorAll('input[name=esp]:checked')].map(x=>x.value);
+  const d={ee:$('ee').value.trim(),cue:$('cue').value.trim(),tipo:(document.querySelector('input[name=tipo]:checked')||{}).value||'',region:$('reg').value,nombreEscuela:$('nom').value.trim(),localidad:$('loc').value.trim(),referente:$('ref').value.trim(),mail:$('mail').value.trim(),telefono:$('tel').value.trim(),consentimiento:$('ok1').checked};
+  if(!d.ee&&!d.cue)return $('err').textContent='Completá el EE o el CUE de la escuela.';
+  if(d.nombreEscuela.length<3)return $('err').textContent='Escribí el nombre de la escuela.';
+  if(!d.localidad)return $('err').textContent='Escribí la localidad.';
+  if(!esps.length)return $('err').textContent='Marcá al menos una especialidad.';
+  if(d.referente.length<3)return $('err').textContent='Escribí el nombre del director/a o referente.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.mail))return $('err').textContent='Revisá el correo electrónico.';
+  if(!d.consentimiento)return $('err').textContent='Marcá la confirmación de adhesión al Plan Dual 2027.';
+  $('env').disabled=true;$('env').textContent='Registrando…';
+  try{
+    for(const e of esps){const j=await enviar({...d,especialidad:e});if(j.result!=='success')throw new Error(j.message||'No se pudo registrar.');}
+    $('oTxt').textContent=d.nombreEscuela+' quedó registrada en el Plan Dual 2027 ('+esps.length+(esps.length>1?' especialidades':' especialidad')+'). El equipo de la DGETyFP se va a comunicar al correo '+d.mail+'.';
+    $('form').hidden=true;$('ok').hidden=false;window.scrollTo(0,0);
+  }catch(e){
+    $('err').textContent='No se pudo registrar: '+(e.message||e)+'. Probá de nuevo; si sigue fallando escribí a equipotecnicodgetyfp@gmail.com.';
+  }finally{$('env').disabled=false;$('env').textContent='Registrar adhesión';}
+};
+$('otra').onclick=()=>{$('fa').reset();$('ok').hidden=true;$('form').hidden=false;};
+</script>
+</body>
+</html>
